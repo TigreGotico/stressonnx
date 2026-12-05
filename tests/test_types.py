@@ -83,13 +83,21 @@ def test_make_stressor_returns_backend():
     assert isinstance(s, StressorBackend)
 
 
-def test_custom_callable_satisfies_protocol():
+def test_protocol_needs_the_offset_interface():
     from stressonnx import StressorBackend
 
-    class MyStressor:
+    class CallOnly:
         def __call__(self, text: str) -> str:
             return text
 
+    class MyStressor(CallOnly):
+        def mark_offsets(self, text: str) -> tuple[list, list]:
+            return [], []
+
+        def render(self, text: str, marks: list, yo: list) -> str:
+            return text
+
+    assert not isinstance(CallOnly(), StressorBackend)
     assert isinstance(MyStressor(), StressorBackend)
 
 

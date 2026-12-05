@@ -74,14 +74,20 @@ for lang in ("kk", "uk"):
     assert isinstance(s, StressorBackend), f"make_stressor({lang!r}) not a StressorBackend"
     print(f"  make_stressor({lang!r}) → isinstance StressorBackend ✓")
 
-# Custom callable also satisfies it
+# A custom class with the three methods also satisfies it
 class MyCustomStressor:
     def __call__(self, text: str) -> str:
-        return text   # passthrough
+        return text
+
+    def mark_offsets(self, text: str) -> tuple[list, list]:
+        return [], []
+
+    def render(self, text: str, marks: list, yo: list) -> str:
+        return text
 
 custom = MyCustomStressor()
 assert isinstance(custom, StressorBackend)
-print(f"  custom callable → isinstance StressorBackend ✓")
+print(f"  custom class → isinstance StressorBackend ✓")
 
 # factory-produced backends satisfy it
 s = make_stressor(model="simple", lang="kk")

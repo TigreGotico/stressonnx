@@ -1,0 +1,70 @@
+# Language files
+
+<!-- agent-hint
+covers: each key of a stressonnx/languages/<tag>.json file, the code that reads it, and one example
+source: stressonnx/langs.py, stressonnx/registry.py, stressonnx/backends/simple.py, stressonnx/pipeline.py
+generated: no
+verify: python -m pytest -q tests/test_v2_api.py tests/test_language_data.py tests/test_model_selection.py
+see: adding-a-language.md
+-->
+
+Each language has one JSON file in `stressonnx/languages/`. `load_languages()` in `stressonnx/langs.py` reads every file when the package is imported. The registry tables (`ALL_LANGS`, `SIMPLE_LANGS`, `SILERO_LANGS`, `DEFAULT_MODEL`, `LANG_SCRIPT`) come from these files. Language facts go in these files, not in Python.
+
+## Example
+
+`stressonnx/languages/mk.json`, with the `sources` list shortened:
+
+```json
+{
+  "name": "Macedonian",
+  "script": "cyrillic",
+  "rule": "antepenult",
+  "hf": {
+    "simple": "mkd"
+  },
+  "sources": [
+    "Институт за македонски јазик 2017, Правопис на македонскиот јазик, 2nd ed., ch. II, p. 25: ..."
+  ],
+  "tag": "mk",
+  "alpha": "абвгдѓежзѕијклљмнњопрстќуфхцчџш",
+  "vowels": "аеиоу",
+  "syllabic": "р"
+}
+```
+
+## Required keys
+
+Every file has these keys.
+
+| Key | Type | Meaning | Read by |
+| :--- | :--- | :--- | :--- |
+| `tag` | string | The canonical BCP-47 tag. It is the same as the file name. | `langs.load_languages` |
+| `name` | string | The English name of the language. | No code reads it |
+| `script` | string | `cyrillic`, `latin`, `armenian` or `georgian`. It selects the vowel list in `SCRIPT_VOWELS` and the script guard. | `registry.LANG_SCRIPT`, `langs.resolve_lang`, `backends/simple.py` |
+| `rule` | string | The rule for a word that is not in the vocabulary. A name from `OOV_RULES` in `backends/simple.py`: `last`, `first`, `none`, `antepenult`, `chv`, `hye`, `tgk`, `mdf`, `tat`, `kbd`, `kjh`. The rule sees only words with two or more vowels. A word with one vowel gets its mark on that vowel. | `registry._OOV_RULES`, `backends/simple.py` |
+| `hf` | object | Model family → folder in the model repository `TigreGotico/stressonnx-models`. Each key adds the language to that family. `"simple": null` means the language has no vocabulary file, and its rule marks every word. | `registry` (the language sets), `backends/simple.py` |
+| `alpha` | string | Every lowercase letter of the language. The `simple` model removes other characters from a word before the lookup. | `backends/simple.py` |
+| `vowels` | string | The letters of `alpha` that are vowels. The rule counts these. | `backends/simple.py`, `backends/uk_accentor.py` |
+| `sources` | list of strings | The grammars, dictionaries and papers that support the rule, the alphabet and the vowel list. Give the author, year, title and the page or section. | the docs; a test checks that the list is not empty |
+
+## Optional keys
+
+| Key | Type | Meaning | Languages |
+| :--- | :--- | :--- | :--- |
+| `accuracy` | object | Model id → word accuracy on the russtress set. `prefer="best"` orders the models by these values. `tests/test_model_selection.py` checks each value against `benchmarks/results.json`. | ru, uk, be |
+| `rule_accuracy` | number | The accuracy of the rule alone on the words of the vocabulary, from `benchmarks/oov_rules_eval.py`. No code reads it. | 15 languages |
+| `vocabulary_drop` | object | `words`: vocabulary entries that a source contradicts. The `simple` model removes them after the load, so the rule marks these words. `source`: the evidence for the list. | ba |
+| `self_stressed` | string | Letters that are always stressed. A word that is not in the vocabulary and has exactly one of these letters gets its mark on that letter (ё). | ru, be |
+| `syllabic` | string | Consonants that can be the nucleus of a syllable. Between two consonants, or after the word start, they count as vowels (Macedonian р in `црква`). | mk |
+| `casing` | string | `turkic`: lowercase with the Turkic rules (`I` → `ı`, `İ` → `i`). | az-Latn |
+| `fold` | object | Letter → letter. The `simple` model reads the first letter as the second before the lookup. | kjh |
+
+## Rules for a change
+
+- A change to `accuracy` must match the russtress row of `benchmarks/results.json`, or `tests/test_model_selection.py` fails.
+- A new rule name needs a function in `OOV_RULES` with its source in the docstring.
+- A new folder in `hf` needs an upload to the model repository and a change of `HF_REPO_REVISION`. See [Add a language](adding-a-language.md).
+
+---
+
+[← Architecture](architecture.md) · [Home](index.md) · [Add a language →](adding-a-language.md)

@@ -13,7 +13,7 @@ import os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
 from stressonnx import stress
-from stressonnx.accentor import MAIN_LANGS, SIMPLE_LANGS
+from stressonnx.accentor import SILERO_LANGS, SIMPLE_LANGS
 
 # ---------------------------------------------------------------------------
 SENTENCES = {
@@ -143,7 +143,7 @@ _DEFAULT_SENTS = [
 
 
 def get_reference(lang, sentence):
-    if lang in MAIN_LANGS:
+    if lang in SILERO_LANGS:
         from silero_stress import load_accentor
         acc = load_accentor(lang)
         return acc(sentence)
