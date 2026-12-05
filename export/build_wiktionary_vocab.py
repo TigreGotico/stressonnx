@@ -61,6 +61,10 @@ LANG_META = {
 }
 
 
+#: Wiktionary spells the apostrophe as ', ’ or ʼ; the vocabulary keeps ’.
+_APOSTROPHE = str.maketrans("'ʼ", "’’")
+
+
 def stressed_index(plain: str, marked: str, vowels: str):
     """Index in *plain* of the vowel the *marked* form stresses, or None.
 
@@ -123,13 +127,13 @@ def build(lang: str, jsonl_path: str):
         total += 1
         if not word or " " in word or "-" in word:
             continue
-        plain = word.lower()
+        plain = word.lower().translate(_APOSTROPHE)
         if any(c not in alpha for c in plain):
             continue
         for marked in candidate_forms(entry):
             if not marked or marked == word:
                 continue
-            idx = stressed_index(plain, marked.lower(), vowels)
+            idx = stressed_index(plain, marked.lower().translate(_APOSTROPHE), vowels)
             if idx is not None:
                 # store the vowel ORDINAL over the script superset (v2
                 # vocabulary format), not the character index
