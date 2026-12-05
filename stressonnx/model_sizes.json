@@ -1,0 +1,87 @@
+{
+ "revision": "cb1594ddf81928e678a3a7ee7a22415e6e3a218f",
+ "bytes": {
+  "az-Cyrl": {
+   "simple": 44325
+  },
+  "az-Latn": {
+   "simple": 39810
+  },
+  "ba": {
+   "simple": 40913
+  },
+  "be": {
+   "simple": 6040197,
+   "silero": 7507982
+  },
+  "bg": {
+   "simple": 157341
+  },
+  "cv": {
+   "simple": 78624
+  },
+  "hy": {
+   "simple": 87428
+  },
+  "ka": {
+   "simple": 52870
+  },
+  "kbd": {
+   "simple": 28119
+  },
+  "kjh": {
+   "simple": 0
+  },
+  "kk": {
+   "simple": 0
+  },
+  "ky": {
+   "simple": 43759
+  },
+  "lv": {
+   "simple": 501
+  },
+  "mdf": {
+   "simple": 22576
+  },
+  "mk": {
+   "simple": 9891
+  },
+  "myv": {
+   "simple": 23172
+  },
+  "ru": {
+   "simple": 10072079,
+   "silero": 48345293,
+   "ruaccent": 500611593
+  },
+  "sah": {
+   "simple": 0
+  },
+  "sl": {
+   "simple": 15562
+  },
+  "tg": {
+   "simple": 34936
+  },
+  "tt": {
+   "simple": 44879
+  },
+  "udm": {
+   "simple": 52939
+  },
+  "uk": {
+   "simple": 194173,
+   "silero": 9520691
+  },
+  "uz-Cyrl": {
+   "simple": 21832
+  },
+  "uz-Latn": {
+   "simple": 17082
+  },
+  "xal": {
+   "simple": 0
+  }
+ }
+}
