@@ -31,15 +31,14 @@ only cuts short the inputs the model never ends with an end token.
 """
 import difflib
 import json
-import threading
 
 import numpy as np
 import onnxruntime as ort
 
 from stressonnx._common import _encoder
+from stressonnx.backends._base import MarkingModel
 from stressonnx.download import _download_files
-from stressonnx.errors import ModelDownloadError, ModelLoadError
-from stressonnx.notation import STRESS_TOKEN, composed, has_stress_mark, in_form_of, render_marks
+from stressonnx.notation import STRESS_TOKEN, has_stress_mark
 from stressonnx.registry import _UK_ACCENTOR_FILES, LANGUAGES, hf_dir
 
 _MAX_CHUNK = 30
@@ -102,10 +101,8 @@ def _log_softmax(x: np.ndarray) -> np.ndarray:
     return x - m - np.log(np.exp(x - m).sum(-1, keepdims=True))
 
 
-class UkAccentorStressor:
+class UkAccentorStressor(MarkingModel):
     """Lazy-loading port of ukrainian-accentor-transformer for ``uk``.
-
-    Use :class:`Stressor` (the public wrapper) instead of this class directly.
 
     Parameters
     ----------
@@ -116,24 +113,10 @@ class UkAccentorStressor:
 
     lang = "uk"
 
-    def __init__(self, cache_dir: str | None = None) -> None:
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
+    _model_id = "uk-accentor"
 
-    def _ensure_loaded(self) -> None:
-        if self._loaded:
-            return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                self._load()
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError("uk-accentor", exc) from exc
-            self._loaded = True
+    def __init__(self, cache_dir: str | None = None) -> None:
+        super().__init__(cache_dir)
 
     def _load(self) -> None:
         from tokenizers import Tokenizer
@@ -243,24 +226,7 @@ class UkAccentorStressor:
 
     # ------------------------------------------------------------------
     # Public contract
-    # ------------------------------------------------------------------
-
-    def __call__(self, sentence: str) -> str:
-        marks, yo = self.mark_offsets(sentence)
-        return in_form_of(sentence, render_marks(sentence, marks, yo))
-
-    def mark_offsets(self, text: str):
-        """Offsets into *text* of stressed characters, and an empty list:
-        this model never rewrites е as ё.
-
-        The work happens on the NFC form of *text*; each offset points at
-        the base character in *text* itself.
-        """
-        nfc, origin = composed(text)
-        marks = self._composed_mark_offsets(nfc)
-        return [origin[o] for o in marks], []
-
-    def _composed_mark_offsets(self, text: str) -> list:
+    def _composed_mark_offsets(self, text: str) -> tuple[list, list]:
         self._ensure_loaded()
         clean_to_text = [i for i, ch in enumerate(text) if ch != STRESS_TOKEN]
         clean = "".join(text[i] for i in clean_to_text)
@@ -272,7 +238,7 @@ class UkAccentorStressor:
             if (tag == "delete" and i2 - i1 == 1 and output[i1] == STRESS_TOKEN and j1 > 0
                     and clean[j1 - 1].lower() in _VOWELS):
                 marks.append(j1 - 1)
-        return [clean_to_text[o] for o in marks if not self._word_is_marked(text, clean_to_text[o])]
+        return [clean_to_text[o] for o in marks if not self._word_is_marked(text, clean_to_text[o])], []
 
     @staticmethod
     def _word_is_marked(text: str, offset: int) -> bool:

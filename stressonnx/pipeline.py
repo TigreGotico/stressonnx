@@ -256,18 +256,14 @@ class StressPipeline:
 
     def _execute(self, text: str, lang: str, model: str | None,
                  fallback: bool, prefer: str | None, runner):
-        """Run *runner(backend, text)* against the selected model, walking
-        the fallback chain on download/load failures.
+        """Run *runner(backend, text)* on the selected model, walking the
+        fallback chain on download/load failures.
 
-        A failed (lang, model) pair is remembered and raised again, with the
-        traceback of the original failure, until its retry time.  A download
-        failure is retried after the cooldown.  A load failure is retried
-        after a delay that doubles with each consecutive load failure, up to
-        :data:`MAX_LOAD_RETRY_S`, because a reload rebuilds the model and a
-        corrupt file stays corrupt until someone repairs it.  Success clears
-        the record.  A record is ignored once the backend reports loaded,
-        so a failure stored after a concurrent :meth:`warm_up` cannot
-        shadow the loaded model.
+        A failed (lang, model) pair raises again, with its original
+        traceback, until its retry time: the cooldown for a download
+        failure, a doubling delay up to :data:`MAX_LOAD_RETRY_S` for a load
+        failure.  A loaded backend ignores its record, so a failure stored
+        after a concurrent :meth:`warm_up` cannot shadow it.
         """
         lang, model, resolved = self._resolve(lang, model, prefer)
 

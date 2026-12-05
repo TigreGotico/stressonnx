@@ -18,7 +18,6 @@ Pipeline:
    character-level RoFormer ONNX accent model.
 Runtime deps: onnxruntime, numpy, tokenizers (no torch, no transformers).
 """
-import threading
 import gzip
 import json
 import os
@@ -31,9 +30,10 @@ import numpy as np
 import onnxruntime as ort
 
 from stressonnx._common import _RU_VOWELS, _UNSTRESSED_HYPHEN_CLITICS, _encoder, _softmax
+from stressonnx.backends._base import LazyModel
 from stressonnx.download import _download_files
 from stressonnx.registry import MODEL_REGISTRY
-from stressonnx.errors import ModelDownloadError, ModelLoadError, UnknownModelError
+from stressonnx.errors import UnknownModelError
 from stressonnx.notation import (
     STRESS_TOKEN, _plus_to_diacritic, composed, in_form_of, is_stress_base,
     render_marks,
@@ -324,7 +324,7 @@ class _Tokenizer:
         return [m.span() for m in self._pretoken_re.finditer(text)]
 
 
-class RuAccentStressor:
+class RuAccentStressor(LazyModel):
     """Homograph-aware Russian stress accentor backed by RUAccent ONNX models.
 
     Uses four ONNX models (no torch, no transformers):
@@ -376,6 +376,7 @@ class RuAccentStressor:
         fill: str | None = None,
         precision: str = "fp32",
     ) -> None:
+        super().__init__(cache_dir)
         if omograph not in OMOGRAPH_MODELS:
             raise UnknownModelError(omograph, OMOGRAPH_MODELS)
         if precision not in PRECISIONS:
@@ -387,35 +388,6 @@ class RuAccentStressor:
         self._fill = fill
         self._model_id = ("ruaccent-silero" if fill else "ruaccent") + ("-int8" if precision == "int8" else "")
         self._silero = None
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
-
-    # ------------------------------------------------------------------
-    # Lazy loading
-    # ------------------------------------------------------------------
-
-    def _ensure_loaded(self) -> None:
-        """Thread-safe lazy load (double-checked locking).
-
-        Download failures surface as :class:`ModelDownloadError`; anything
-        that fails while parsing or building sessions from files already on
-        disk is wrapped in :class:`ModelLoadError` so the fallback chain can
-        engage on a corrupt cache too.  ``self._loaded`` flips only after
-        every attribute is fully initialized.
-        """
-        if self._loaded:
-            return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                self._load()
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError(self._model_id, exc) from exc
-            self._loaded = True
 
     def _load(self) -> None:
         # silero loads first: a failure here costs no ruaccent session, and

@@ -19,7 +19,6 @@ table and the model; the spellings the dictionary source lists with several
 stresses go to the homograph rules (:mod:`._homograph_rules`) when the
 bundle carries them, and to the model otherwise.
 """
-import threading
 import gzip
 import json
 import os
@@ -31,10 +30,10 @@ import onnxruntime as ort
 from stressonnx._common import _PO_ADVERBS, _RE_RU_COND, _RU_VOWELS, _softmax, lower_preserving_length, tokenize
 from stressonnx.backends._homograph_rules import HomographRules
 from stressonnx.backends._silero_homosolver import HomoSolver
+from stressonnx.backends._base import MarkingModel
 from stressonnx.download import LOG, _download_files
-from stressonnx.errors import ModelDownloadError, ModelLoadError
 from stressonnx.langs import resolve_lang
-from stressonnx.notation import composed, has_stress_mark, in_form_of, render_marks
+from stressonnx.notation import has_stress_mark
 from stressonnx.registry import (
     HF_REPO_REVISION,
     MAIN_LANGS,
@@ -112,10 +111,8 @@ def _warn_no_homosolver(subdir: str, cache_dir: str | None) -> None:
     )
 
 
-class _SileroStressor:
+class _SileroStressor(MarkingModel):
     """Internal: lazy-load neural (silero) accentor for ``uk``, ``be``, or ``ru``.
-
-    Use :class:`Stressor` (the public wrapper) instead of this class directly.
 
     Parameters
     ----------
@@ -127,34 +124,9 @@ class _SileroStressor:
     """
 
     def __init__(self, lang: str, cache_dir: str | None = None, model_id: str = "silero") -> None:
+        super().__init__(cache_dir)
         self._model_id = model_id
         self.lang = resolve_lang(lang, MAIN_LANGS)
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
-
-    # ------------------------------------------------------------------
-    def _ensure_loaded(self) -> None:
-        """Thread-safe lazy load (double-checked locking).
-
-        Download failures surface as :class:`ModelDownloadError`; anything
-        that fails while parsing or building sessions from files already on
-        disk is wrapped in :class:`ModelLoadError` so the fallback chain can
-        engage on a corrupt cache too.  ``self._loaded`` flips only after
-        every attribute is fully initialized.
-        """
-        if self._loaded:
-            return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                self._load()
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError(self._model_id, exc) from exc
-            self._loaded = True
 
     def _load(self) -> None:
         subdir = hf_dir(self.lang, "silero")
@@ -384,20 +356,6 @@ class _SileroStressor:
         if 0 <= exc_stress < len(kept) and effective[kept[exc_stress]] in self._vowels:
             return [kept[exc_stress]], yo
         return [], yo
-
-    def __call__(self, sentence: str) -> str:
-        marks, yo = self.mark_offsets(sentence)
-        return in_form_of(sentence, render_marks(sentence, marks, yo))
-
-    def mark_offsets(self, text: str):
-        """Offsets into *text* of stressed vowels and е→ё substitutions.
-
-        The work happens on the NFC form of *text*; each offset points at
-        the base character in *text* itself.
-        """
-        nfc, origin = composed(text)
-        marks, yo = self._composed_mark_offsets(nfc)
-        return [origin[o] for o in marks], [origin[o] for o in yo]
 
     def _homograph_offsets(self, text: str):
         """(stress, ё) offsets the homosolver fixes in *text* (``ru`` only)."""

@@ -9,7 +9,6 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Protocol, runtime_checkable
 
-from stressonnx.errors import UnsupportedLanguageError
 from stressonnx.langs import resolve_lang
 
 # ---------------------------------------------------------------------------

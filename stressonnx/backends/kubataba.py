@@ -15,15 +15,14 @@ text.
 """
 import difflib
 import json
-import threading
 
 import numpy as np
 import onnxruntime as ort
 
 from stressonnx._common import _RE_RU_COND, _RU_VOWELS, tokenize
+from stressonnx.backends._base import MarkingModel
 from stressonnx.download import _download_files
-from stressonnx.errors import ModelDownloadError, ModelLoadError
-from stressonnx.notation import STRESS_TOKEN, composed, has_stress_mark, in_form_of, render_marks
+from stressonnx.notation import STRESS_TOKEN, has_stress_mark
 from stressonnx.registry import MODEL_REGISTRY, _KUBATABA_FILES
 
 #: Model sequence length: <s> + up to 254 characters + </s>.
@@ -54,11 +53,8 @@ def _windows(text: str, limit: int = _WINDOW_CHARS):
         pos = end
 
 
-class KubatabaStressor:
+class KubatabaStressor(MarkingModel):
     """Lazy-loading Russian stressor backed by the kubataba Transformer.
-
-    Use :class:`Stressor` or :func:`stress` with ``model="kubataba"``
-    instead of this class directly.
 
     Parameters
     ----------
@@ -67,25 +63,11 @@ class KubatabaStressor:
         Hugging Face cache).
     """
 
-    def __init__(self, cache_dir: str | None = None) -> None:
-        self.lang = "ru"
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
+    _model_id = "kubataba"
 
-    def _ensure_loaded(self) -> None:
-        if self._loaded:
-            return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                self._load()
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError("kubataba", exc) from exc
-            self._loaded = True
+    def __init__(self, cache_dir: str | None = None) -> None:
+        super().__init__(cache_dir)
+        self.lang = "ru"
 
     def _load(self) -> None:
         data = _download_files(
@@ -162,23 +144,7 @@ class KubatabaStressor:
 
     # ------------------------------------------------------------------
     # Public contract
-    # ------------------------------------------------------------------
-
-    def __call__(self, text: str) -> str:
-        marks, yo = self.mark_offsets(text)
-        return in_form_of(text, render_marks(text, marks, yo))
-
-    def mark_offsets(self, text: str):
-        """Offsets into *text* of stressed vowels; the ё list is always empty.
-
-        The work happens on the NFC form of *text*; each offset points at
-        the base character in *text* itself.
-        """
-        nfc, origin = composed(text)
-        marks = self._composed_mark_offsets(nfc)
-        return [origin[o] for o in marks], []
-
-    def _composed_mark_offsets(self, text: str):
+    def _composed_mark_offsets(self, text: str) -> tuple[list, list]:
         """Offsets into NFC *text* of the vowels to mark.
 
         Stress marks already in the input are removed before the model
@@ -206,4 +172,4 @@ class KubatabaStressor:
                 t = plain_to_text[start + o]
                 if t not in protected:
                     offsets.append(t)
-        return sorted(offsets)
+        return sorted(offsets), []

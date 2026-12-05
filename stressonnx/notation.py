@@ -159,13 +159,7 @@ def render_marks(text: str, mark_offsets, yo_offsets=()) -> str:
 
 
 def _apply_notation(text: str, notation: str | StressNotation) -> str:
-    """Convert *text* from combining-acute to the requested *notation*.
-
-    Raises :class:`ValueError` for unknown notation values — the same
-    contract :class:`stressonnx.Stressor` enforces, so a typo like
-    ``notation="pluss"`` fails loudly instead of silently returning
-    diacritic output.
-    """
+    """Convert *text* from combining-acute to *notation*; an unknown value raises :class:`ValueError`."""
     if notation in (StressNotation.PLUS, "plus"):
         return to_plus_notation(text)
     if notation in (StressNotation.DIACRITIC, "diacritic"):
@@ -194,5 +188,3 @@ def _plus_to_diacritic(word: str) -> str:
             i += 1
     return "".join(result)
 
-
-_RU_VOWELS_SET = set("аоуыэиеяёюАОУЫЭИЕЯЁЮ")

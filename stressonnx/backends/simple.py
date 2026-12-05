@@ -8,15 +8,14 @@ a rendering of those offsets, never the other way around.
 """
 import gzip
 import re
-import threading
 import unicodedata
 from typing import Callable, Optional
 
 from stressonnx._common import _PO_ADVERBS, _RE_SPLIT, SCRIPT_VOWELS, lower_preserving_length, tokenize
+from stressonnx.backends._base import MarkingModel
 from stressonnx.download import LOG, _download_files
-from stressonnx.errors import ModelDownloadError, ModelLoadError
 from stressonnx.langs import resolve_lang
-from stressonnx.notation import composed, has_stress_mark, in_form_of, render_marks
+from stressonnx.notation import has_stress_mark
 from stressonnx.registry import LANGUAGES, SIMPLE_LANGS, _OOV_RULES, _SIMPLE_FILES
 
 
@@ -49,11 +48,8 @@ def _load_vocab(path: str) -> dict:
 #
 # Each rule maps (lowercased word, char indices of its language vowels) →
 # the position in that vowel list to stress, or None for "leave unmarked".
-# Rules are only consulted for words with two or more vowels — single-vowel
-# words are always stressed on their sole vowel.  Sources per rule are in
-# the docstrings; measured accuracy per language lives in each language's
-# data file (``rule_accuracy``) and benchmarks/RESULTS.md (reproduce:
-# python benchmarks/oov_rules_eval.py).
+# Rules see only words with two or more vowels.  Sources are in the rule
+# docstrings; measured accuracy is ``rule_accuracy`` in each language file.
 # ---------------------------------------------------------------------------
 
 OovRule = Callable[[str, list], Optional[int]]
@@ -196,7 +192,7 @@ OOV_RULES: dict = {
 }
 
 
-class SimpleStressor:
+class SimpleStressor(MarkingModel):
     """Vocabulary + rule accentor; positions first, strings second.
 
     Parameters
@@ -208,7 +204,10 @@ class SimpleStressor:
         Hugging Face cache).
     """
 
+    _model_id = "simple"
+
     def __init__(self, lang: str, cache_dir: str | None = None) -> None:
+        super().__init__(cache_dir)
         lang = resolve_lang(lang, SIMPLE_LANGS)
         self.lang = lang
         spec = LANGUAGES[lang]
@@ -230,38 +229,15 @@ class SimpleStressor:
         self._re_cond = re.compile(
             f"[^{re.escape(''.join(sorted(set(alpha + alpha.upper()))))}]"
         )
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
 
-    def _ensure_loaded(self) -> None:
-        """Thread-safe lazy load (double-checked locking).
-
-        Download failures surface as :class:`ModelDownloadError`; anything
-        that fails while parsing files already on disk is wrapped in
-        :class:`ModelLoadError` so the fallback chain can engage on a
-        corrupt cache too.  ``self._loaded`` flips only after every
-        attribute is fully initialized.
-        """
-        if self._loaded:
+    def _load(self) -> None:
+        if self._hf_lang is None:
+            self._vocab: dict = {}
             return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                if self._hf_lang is None:
-                    self._vocab: dict = {}
-                else:
-                    data = _download_files(self._hf_lang, _SIMPLE_FILES,
-                                           self._cache_dir, model_id="simple")
-                    self._vocab = self._usable(_load_vocab(data["vocab.gz"]))
-                    for word in self._vocab_drop:
-                        self._vocab.pop(word, None)
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError("simple", exc) from exc
-            self._loaded = True
+        data = _download_files(self._hf_lang, _SIMPLE_FILES, self._cache_dir, model_id="simple")
+        self._vocab = self._usable(_load_vocab(data["vocab.gz"]))
+        for word in self._vocab_drop:
+            self._vocab.pop(word, None)
 
     def _key(self, word: str) -> str:
         """Lookup key of *word*: NFC, lowercased, alphabet letters only."""
@@ -365,16 +341,6 @@ class SimpleStressor:
             return marked[0]
         return self._rule_offset(raw_lower)
 
-    def mark_offsets(self, text: str):
-        """Offsets into *text* of stressed vowels and е→ё substitutions.
-
-        The work happens on the NFC form of *text*; each offset points at
-        the base character in *text* itself.
-        """
-        nfc, origin = composed(text)
-        marks, yo = self._composed_mark_offsets(nfc)
-        return [origin[o] for o in marks], [origin[o] for o in yo]
-
     def _composed_mark_offsets(self, text: str):
         """Offsets (into *text*) of every stressed vowel — the primitive.
 
@@ -401,7 +367,3 @@ class SimpleStressor:
             if idx is not None:
                 offsets.append(start + idx)
         return offsets, []
-
-    def __call__(self, sentence: str) -> str:
-        marks, yo = self.mark_offsets(sentence)
-        return in_form_of(sentence, render_marks(sentence, marks, yo))
