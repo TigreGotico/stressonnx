@@ -20,7 +20,7 @@ This page is for a coding agent that changes this repo.
 - `stressonnx/languages/<tag>.json`: one file for each language. Language facts go here, not in Python. See [Language files](language-files.md).
 - `stressonnx/backends/_base.py`: `LazyModel` (load once, with a lock; an error becomes `ModelLoadError`) and `MarkingModel` (`mark_offsets`, `render`, `__call__`).
 - `stressonnx/backends/`: one module for each family. Each class subclasses `MarkingModel` and defines `_load()` and `_composed_mark_offsets()`.
-- `stressonnx/notation.py`: `STRESS_TOKEN`, `render_marks()`, `to_plus_notation()`, `has_stress_mark()`.
+- `stressonnx/notation.py`: `STRESS_TOKEN`, `render_marks()`, `to_plus_notation()`, `has_stress_mark()`, `drop_marked_words()`. Every backend drops its offsets in a marked word through `drop_marked_words()`; do not add a check for input marks in a backend.
 - `stressonnx/errors.py`: `StressonnxError`, `UnsupportedLanguageError`, `UnknownModelError`, `ModelDownloadError`, `ModelLoadError`.
 - `stressonnx/download.py`: the one download path, pinned to `HF_REPO_REVISION`.
 - `stressonnx/model_sizes.json`: the download size of each `prefer=` candidate, from `export/model_sizes.py`.

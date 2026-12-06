@@ -38,7 +38,7 @@ import onnxruntime as ort
 from stressonnx._common import _encoder
 from stressonnx.backends._base import MarkingModel
 from stressonnx.download import _download_files
-from stressonnx.notation import STRESS_TOKEN, has_stress_mark
+from stressonnx.notation import STRESS_TOKEN
 from stressonnx.registry import _UK_ACCENTOR_FILES, LANGUAGES, hf_dir
 
 _MAX_CHUNK = 30
@@ -232,16 +232,4 @@ class UkAccentorStressor(MarkingModel):
             if (tag == "delete" and i2 - i1 == 1 and output[i1] == STRESS_TOKEN and j1 > 0
                     and clean[j1 - 1].lower() in _VOWELS):
                 marks.append(j1 - 1)
-        return [clean_to_text[o] for o in marks if not self._word_is_marked(text, clean_to_text[o])], []
-
-    @staticmethod
-    def _word_is_marked(text: str, offset: int) -> bool:
-        """True when the whitespace-delimited word around *offset* already
-        carries a stress mark."""
-        start = offset
-        while start > 0 and not text[start - 1].isspace():
-            start -= 1
-        end = offset
-        while end < len(text) and not text[end].isspace():
-            end += 1
-        return has_stress_mark(text[start:end])
+        return [clean_to_text[o] for o in marks], []

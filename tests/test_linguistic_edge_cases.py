@@ -88,9 +88,8 @@ def test_silero_skips_already_stressed():
     assert stress(once, "uk") == once
 
 
-def test_ruaccent_rederives_stress():
-    # RuAccent strips marks and re-derives — wrong input marks get corrected
-    assert stress("Москва́ большая", "ru") == stress("Мо́сква большая", "ru")
+def test_ruaccent_keeps_a_wrong_input_mark():
+    assert stress("Мо́сква большая", "ru").split()[0] == "Мо́сква"
 
 
 def test_no_double_marks_any_backend():

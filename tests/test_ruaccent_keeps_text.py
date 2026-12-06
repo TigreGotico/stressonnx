@@ -137,5 +137,5 @@ def test_compound_parts_are_checked_on_their_own(accents, prefix):
     assert out == prefix + _from_dictionary(accents, "корова")
 
 
-def test_input_marks_are_dropped_even_where_none_comes_back():
-    assert stress("Ки́їв", "ru", model="ruaccent") == "Київ"
+def test_input_marks_stay_where_the_models_cannot_read_the_word():
+    assert stress("Ки́їв", "ru", model="ruaccent") == "Ки́їв"

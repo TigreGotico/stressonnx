@@ -194,6 +194,7 @@ class StressRnnStressor(MarkingModel):
         results = []
         batch, batch_slots = [], []
         for word_with_context in self._words_with_context(text):
+            # the model has no input for U+0301; drop_marked_words drops the word's marks anyway
             if STRESS_TOKEN in word_with_context:
                 continue
             word = word_with_context[word_with_context.index("_") + 1:] \

@@ -59,17 +59,17 @@ sessions are thread-safe for inference).
 
 ## Contracts worth knowing
 
-- `simple`/`silero`/`kubataba` **skip** words already carrying U+0301.
-  `ruaccent` **strips and re-derives** (wrong input marks get corrected).
+- A word that has an input mark (U+0301 after a vowel, or `+` before a
+  vowel) comes back unchanged with every model, and the model adds no mark
+  to it. A wrong input mark stays. See
+  [Marks in the input](contracts.md#marks-in-the-input).
 - Monosyllables: `simple`/`silero` always stress them. `ruaccent` usually
   leaves bare single-vowel words unmarked; `kubataba` never marks them.
 - Every backend gives back the input unchanged except for the added marks
-  and е→ё restorations. `ruaccent` also drops the stress marks already in
-  the input and derives them again. A word that the models cannot read
-  whole comes back with no mark: `Ки́їв` gives `Київ`. A word gets the
-  same marks whether it is written with ё or е. A second call gives back
-  the output of the first unless a restored ё changes how the models read
-  a neighbouring word.
+  and е→ё restorations. A word that the `ruaccent` models cannot read
+  whole gets no mark: `Київ` stays `Київ`, because the models do not read
+  `ї`. In a second call on the output, each word that has a mark stays
+  the same.
 - Russian hyphenated clitics (`кто́-то`, `како́й-нибудь`, `-либо`, `-таки`,
   `-ка`) never receive a mark on the particle.
 

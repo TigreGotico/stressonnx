@@ -28,7 +28,7 @@ from stressonnx.registry import (
 )
 from stressonnx._common import SCRIPT_VOWELS
 from stressonnx.langs import resolve_lang
-from stressonnx.notation import STRESS_TOKEN, to_plus_notation
+from stressonnx.notation import STRESS_TOKEN, has_stress_mark, to_plus_notation
 from stressonnx.backends import (
     KubatabaStressor,
     SileroStressor,
@@ -121,6 +121,7 @@ __all__ = [
     "StressResult",
     "StressedWord",
     "to_plus_notation",
+    "has_stress_mark",
     "StressonnxError",
     "UnsupportedLanguageError",
     "UnknownModelError",

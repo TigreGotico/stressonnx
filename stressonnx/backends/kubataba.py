@@ -19,10 +19,10 @@ import json
 import numpy as np
 import onnxruntime as ort
 
-from stressonnx._common import _RE_RU_COND, _RU_VOWELS, tokenize
+from stressonnx._common import _RU_VOWELS
 from stressonnx.backends._base import MarkingModel
 from stressonnx.download import _download_files
-from stressonnx.notation import STRESS_TOKEN, has_stress_mark
+from stressonnx.notation import STRESS_TOKEN
 from stressonnx.registry import MODEL_REGISTRY, _KUBATABA_FILES
 
 #: Model sequence length: <s> + up to 254 characters + </s>.
@@ -141,8 +141,7 @@ class KubatabaStressor(MarkingModel):
         """Offsets into NFC *text* of the vowels to mark.
 
         Stress marks already in the input are removed before the model
-        reads the text, and a word that carries one keeps it and gets no
-        new mark, the same contract as ``silero``.
+        reads the text.
         """
         self._ensure_loaded()
         plain, plain_to_text = [], []
@@ -152,17 +151,8 @@ class KubatabaStressor(MarkingModel):
                 plain_to_text.append(i)
         plain = "".join(plain)
 
-        protected = set()
-        pos = 0
-        for raw in tokenize(text, _RE_RU_COND).raw:
-            if has_stress_mark(raw):
-                protected.update(range(pos, pos + len(raw)))
-            pos += len(raw)
-
         offsets = []
         for start, window in _windows(plain):
             for o in self._aligned_marks(window, self._generate(window)):
-                t = plain_to_text[start + o]
-                if t not in protected:
-                    offsets.append(t)
+                offsets.append(plain_to_text[start + o])
         return sorted(offsets), []

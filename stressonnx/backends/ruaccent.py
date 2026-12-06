@@ -35,8 +35,7 @@ from stressonnx.download import _download_files
 from stressonnx.registry import MODEL_REGISTRY
 from stressonnx.errors import UnknownModelError
 from stressonnx.notation import (
-    STRESS_TOKEN, _plus_to_diacritic, composed, in_form_of, is_stress_base,
-    render_marks,
+    STRESS_TOKEN, _plus_to_diacritic, composed, drop_marked_words, is_stress_base,
 )
 
 # Files to download for the ru_ruaccent bundle, besides the omograph and
@@ -719,15 +718,8 @@ class RuAccentStressor(MarkingModel):
         if self._silero is not None:
             marks += self._silero_fill(base, kept, norm, whole, marks)
         yo = [kept[o] for o in yo if o in whole and base[kept[o]] in "еЕ"]
-        return [origin[o] for o in marks], [origin[o] for o in yo]
-
-    def render(self, text: str, marks: list, yo: list) -> str:
-        """*text* without its stress marks, with the marks and ё of :meth:`mark_offsets`."""
-        base, origin = _unmarked(text)
-        at = {}
-        for i, o in enumerate(origin):
-            at.setdefault(o, i)
-        return in_form_of(text, render_marks(base, [at[o] for o in marks], [at[o] for o in yo]))
+        return (drop_marked_words(text, [origin[o] for o in marks]),
+                drop_marked_words(text, [origin[o] for o in yo]))
 
     def _silero_fill(self, base: str, kept: list, norm: str, whole: set, marks: list) -> list:
         """silero's marks, as offsets into *base*, on the tokens *marks* leaves unmarked.

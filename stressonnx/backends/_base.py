@@ -2,7 +2,7 @@
 import threading
 
 from stressonnx.errors import ModelDownloadError, ModelLoadError
-from stressonnx.notation import composed, in_form_of, render_marks
+from stressonnx.notation import composed, drop_marked_words, in_form_of, render_marks
 
 
 class LazyModel:
@@ -42,7 +42,8 @@ class MarkingModel(LazyModel):
         """Offsets in *text* of the stressed characters and of each е that becomes ё."""
         nfc, origin = composed(text)
         marks, yo = self._composed_mark_offsets(nfc)
-        return [origin[o] for o in marks], [origin[o] for o in yo]
+        return (drop_marked_words(text, [origin[o] for o in marks]),
+                drop_marked_words(text, [origin[o] for o in yo]))
 
     def render(self, text: str, marks: list, yo: list) -> str:
         """*text* with the marks and ё of :meth:`mark_offsets`."""

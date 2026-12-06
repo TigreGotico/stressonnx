@@ -38,7 +38,7 @@ monolithic file:
 | `stressonnx/languages/<tag>.json` | One file per language tag: `script`, `rule` (OOV rule name), `alpha`/`vowels` (alphabet and vowel inventory), `hf` (per-family HF subdirectory), measured `accuracy`/`rule_accuracy`, the linguistic sources behind the rule, and an optional `vocabulary_drop` (words whose vocabulary entry a source contradicts, so that the rule marks them). The registry is generated from these files at import time. |
 | `stressonnx/download.py` | The single download layer. `_download_files()` resolves model files via `huggingface_hub.hf_hub_download`, honoring the standard HF cache (`HF_HOME`, `HF_HUB_OFFLINE`) or an explicit `cache_dir` override. Every fetch is pinned to `HF_REPO_REVISION` (a commit hash) and logged. |
 | `stressonnx/errors.py` | Typed exceptions: `StressonnxError` (base), `UnsupportedLanguageError` (`ValueError` subclass), `ModelDownloadError`, `ModelLoadError`. |
-| `stressonnx/notation.py` | `STRESS_TOKEN` (U+0301), `render_marks()` (the single offset-to-string renderer), `to_plus_notation()`, `_apply_notation()`, `_plus_to_diacritic()`. |
+| `stressonnx/notation.py` | `STRESS_TOKEN` (U+0301), `render_marks()` (the single offset-to-string renderer), `to_plus_notation()`, `has_stress_mark()`, `drop_marked_words()` (the single input-mark rule), `_apply_notation()`, `_plus_to_diacritic()`. |
 | `stressonnx/_common.py` | Small helpers shared by more than one backend: `_softmax`, `SCRIPT_VOWELS` (per-script vowel supersets, frozensets, exported at the package root), `lower_preserving_length`, `_RE_SPLIT` (shared tokenizer boundary regex), `_RE_RU_COND`, `_UNSTRESSED_HYPHEN_CLITICS`. |
 | `stressonnx/stressor.py` | `make_stressor()`, the model-aware backend factory. |
 | `stressonnx/pipeline.py` | `StressPipeline`, an isolated engine instance with its own backend cache and failure policy: `.stress()`, `.stress_batch()`, `.analyze()`, `.warm_up()`, `StressResult`, `StressedWord`, `DEFAULT_PIPELINE` (the shared instance the module-level functions delegate to), `FALLBACK_PRIORITY`. |
@@ -101,7 +101,10 @@ Four layers:
    the first call, under a lock, and changes an error on files in the cache
    into `ModelLoadError`. `MarkingModel` gives `mark_offsets()`, `render()`
    and `__call__`: the subclass defines only `_load()` and
-   `_composed_mark_offsets()` on NFC text.
+   `_composed_mark_offsets()` on NFC text. `mark_offsets()` passes the
+   offsets through `drop_marked_words()`, so a word that has an input mark
+   gets no mark and no ё. `RuAccentStressor` overrides `mark_offsets()` and
+   calls the same function.
 
 ---
 
@@ -381,7 +384,7 @@ Pipeline per word:
    (`uk` and `be` use the simpler path with no yo logic).
 
 Single-vowel words are always force-stressed on that vowel, and a word
-already containing U+0301 comes back unchanged (idempotent).
+that has a stress mark comes back unchanged (idempotent).
 
 Files under `<lang>/` in the HF repo: `accentor.onnx`, `embedding.npy`,
 `ngram_dict.txt.gz`, `exceptions.txt.gz`, `meta.json`. The `ru` bundle adds
@@ -434,7 +437,7 @@ Pipeline per word:
 4. `mark_offsets()` collects the offsets. `render()` turns them into
    the marked string.
 
-A word already containing U+0301 comes back unchanged (idempotent).
+A word that has a stress mark comes back unchanged (idempotent).
 
 `stress(text, "be", model="simple")` routes here directly. The `simple`
 family serves every language, including `ru`/`uk`/`be`, without any
@@ -467,8 +470,8 @@ must hold the characters and their marks); each window is generated and
 aligned on its own.
 
 Stress marks already in the input are removed before the model reads the
-text; a word that carried one keeps it and gets no new mark (the `silero`
-contract). The model itself never marks ё or a single-vowel word and does
+text; a word that carried one keeps it and gets no new mark (the rule of
+every backend). The model itself never marks ё or a single-vowel word and does
 not restore е→ё.
 
 Files under `ru_kubataba/` in the HF repo: `encoder.onnx`,

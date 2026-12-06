@@ -15,7 +15,6 @@ from stressonnx._common import _PO_ADVERBS, _RE_SPLIT, SCRIPT_VOWELS, lower_pres
 from stressonnx.backends._base import MarkingModel
 from stressonnx.download import LOG, _download_files
 from stressonnx.langs import resolve_lang
-from stressonnx.notation import has_stress_mark
 from stressonnx.registry import LANGUAGES, SIMPLE_LANGS, _OOV_RULES, _SIMPLE_FILES
 
 
@@ -350,8 +349,6 @@ class SimpleStressor(MarkingModel):
             start = pos
             pos += len(raw_word)
             if not need:
-                continue
-            if has_stress_mark(raw_word):
                 continue
             raw_lower = lower_preserving_length(raw_word, self._turkic)
             po_ordinal = _PO_ADVERBS.get(self.lang, {}).get(clean_word) if i > 0 and tokens.raw[i - 1].lower() == "по-" else None

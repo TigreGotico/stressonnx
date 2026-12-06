@@ -44,3 +44,8 @@ def test_module_functions_take_explicit_parameters():
         params = inspect.signature(getattr(stressonnx, name)).parameters
         method = inspect.signature(getattr(stressonnx.StressPipeline, name)).parameters
         assert list(params) == [p for p in method if p != "self"]
+
+
+def test_has_stress_mark_is_public():
+    assert "has_stress_mark" in stressonnx.__all__
+    assert stressonnx.has_stress_mark("зам+ок") and not stressonnx.has_stress_mark("куќа")

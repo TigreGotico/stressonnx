@@ -33,7 +33,6 @@ from stressonnx.backends._silero_homosolver import HomoSolver
 from stressonnx.backends._base import MarkingModel
 from stressonnx.download import LOG, _download_files
 from stressonnx.langs import resolve_lang
-from stressonnx.notation import has_stress_mark
 from stressonnx.registry import (
     HF_REPO_REVISION,
     SILERO_LANGS,
@@ -431,8 +430,6 @@ class SileroStressor(MarkingModel):
             at_sentence_start, sentence_start = sentence_start, False
 
             raw_lower = lower_preserving_length(raw_word)
-            if has_stress_mark(raw_word):
-                continue
 
             if word_marks:
                 # a resolved homograph keeps the homosolver's stress

@@ -52,10 +52,10 @@ def test_acute_on_a_consonant_stays_and_its_word_stays_unmarked(accents):
 
 @pytest.mark.parametrize("text,expected", [
     ("куќа Gdańsk", "куќа Gdańsk"),
-    ("Ки́їв", "Київ"),
-    ("Ње́гош", "Његош"),
+    ("Ки́їв", "Ки́їв"),
+    ("Ње́гош", "Ње́гош"),
 ])
-def test_acute_letters_and_dropped_stress_marks(text, expected):
+def test_acute_letters_and_kept_stress_marks(text, expected):
     assert stress(text, "ru", model="ruaccent") == expected
 
 

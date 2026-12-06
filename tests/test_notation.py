@@ -144,3 +144,9 @@ def test_stressor_notation_enum():
     s = lambda t: StressPipeline().stress(t, "tt", notation=StressNotation.PLUS)
     result = s("Казан")
     assert "+" in result
+
+
+def test_drop_marked_words_drops_every_offset_of_a_marked_hyphen_word():
+    from stressonnx.notation import drop_marked_words
+    text = "Нью́-Йорк и дом"
+    assert drop_marked_words(text, [1, 6, 10, 13]) == [10, 13]

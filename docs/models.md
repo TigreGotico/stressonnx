@@ -152,20 +152,12 @@ contract and the grammar sources:
 
 ## Idempotency (re-stressing already-marked text)
 
-Calling a backend on text that already carries the combining acute
-(U+0301) is safe, but the backends handle it differently:
-
-| Backend | Behavior on pre-marked input |
-|---------|-------------------------------|
-| `simple` | Skips: if U+0301 is already present in a token, that token comes back unchanged. |
-| `silero` | Skips: a word already containing the stress token short-circuits before any prediction. |
-| `ruaccent` | Strips and re-derives from scratch. Marks are not detected as "already done", yo-homograph and omograph resolution always re-run. A word written with ё is always labelled as stressed, so it gets the same marks whether the input writes е or ё. A second run gives back the output of the first unless a restored ё changes what the stress-usage model reads for a neighbouring word. |
-| `kubataba` | Skips: the model reads the text without its marks, and a word that already carried one keeps it and gets no new mark. |
-| `stressrnn` | Skips: a word that already carries U+0301 is left as it is. |
-| `uk-accentor` | Strips the marks for the model, then keeps every pre-marked word as it was and drops the model's marks on it. Upstream re-marks every word. |
-
-If you need to guarantee a no-op on already-stressed text, prefer `simple`
-or `silero` for that language, or check for U+0301 yourself before calling.
+Every backend applies the same rule: a word that has a stress mark (U+0301
+after a vowel, or `+` before a vowel) comes back unchanged, and the model
+adds no mark to it. `ruaccent`, `kubataba` and `uk-accentor` read the text
+without its marks, then drop their own marks on a marked word. In a
+second call on the output, each word that has a mark stays the same. See
+[Marks in the input](contracts.md#marks-in-the-input).
 
 ---
 
@@ -418,8 +410,8 @@ default stays `turbo3.1`.
   mark from the Russian models, and that mark can be wrong for the
   language: `віцэ-каралева` gives `віцэ-кара́лева` and `подвір’ями` gives
   `подвір’ями́`.
-- **Idempotency:** re-running on already-marked text strips and re-derives
-  rather than skipping (see the idempotency table above).
+- **Input marks:** a word that has a mark comes back unchanged, as with
+  every backend (see the idempotency section above).
 
 ---
 
