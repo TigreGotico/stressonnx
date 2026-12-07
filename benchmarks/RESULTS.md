@@ -1,7 +1,7 @@
 <!-- run.py:begin -->
 # Benchmark scoreboard
 
-Run date: 2026-11-07.  Reproduce: `python benchmarks/run.py --date <date>`;
+Run date: 2026-12-04.  Reproduce: `python benchmarks/run.py --date <date>`;
 languages can run as separate processes (`--lang`), see the script docstring.
 
 Each table scores the stressonnx models on one evaluation set.  A *target*
@@ -13,7 +13,7 @@ the model leaves unmarked is a miss, so a low score can mean abstention.
 `homograph acc` scores the targets in the RUAccent omograph roster (ru).
 `dropped` counts targets lost because the model changed the letters of
 the row, so its output no longer aligns with the input.  `ms/row` is warm
-latency per model call with 2 onnxruntime thread(s) per session.
+latency per model call with 1 onnxruntime thread(s) per session.
 
 **Label tiers.**  GOLD: labels written by people.  SILVER: labels made
 by a machine (an LLM, a dictionary tool, a context model) or by an
@@ -29,7 +29,7 @@ are published.
 
 Leader on each GOLD set, against the runner-up:
 
-- russtress: ruaccent-silero 0.951 vs ruaccent-silero-int8 0.951, McNemar p = 0.307.
+- russtress: ruaccent-silero 0.951 vs ruaccent-silero-int8 0.951, McNemar p = 0.664.
 - wiktionary: ruaccent-silero 0.990 vs ruaccent-silero-int8 0.990, McNemar p = 0.786.
 
 ### ru / russtress — GOLD
@@ -41,54 +41,54 @@ Labels agree with the RUAccent accent dictionary, unambiguous entries on 88.9% o
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| ruaccent | GOLD | 11124 | 0 | 0.947 | 0.943–0.951 | 0.833 (724) | 7.9 | 1.7 |
-| ruaccent-big-poetry | GOLD | 11124 | 0 | 0.942 | 0.938–0.946 | 0.753 (724) | 11.1 | 2.4 |
-| stressrnn | GOLD | 11124 | 0 | 0.892 | 0.886–0.897 | 0.767 (724) | 0.2 | 0.1 |
-| kubataba | GOLD | 11124 | 0 | 0.888 | 0.882–0.893 | 0.816 (724) | 105.8 | 0.1 |
-| ruaccent-int8 | GOLD | 11124 | 0 | 0.946 | 0.942–0.950 | 0.825 (724) | 5.2 | 1.2 |
-| silero | GOLD | 11124 | 0 | 0.944 | 0.940–0.948 | 0.753 (724) | 0.3 | 0.2 |
-| ruaccent-silero | GOLD | 11124 | 0 | 0.951 | 0.947–0.955 | 0.833 (724) | 10.7 | 1.9 |
-| ruaccent-silero-int8 | GOLD | 11124 | 0 | 0.951 | 0.947–0.955 | 0.825 (724) | 7.4 | 1.4 |
-| simple | GOLD | 11124 | 0 | 0.871 | 0.865–0.877 | 0.000 (724) | 0.0 | 9.6 |
+| ruaccent | GOLD | 11124 | 0 | 0.947 | 0.943–0.951 | 0.833 (724) | 10.9 | 3.1 |
+| ruaccent-int8 | GOLD | 11124 | 0 | 0.947 | 0.942–0.951 | 0.829 (724) | 21.6 | 86.6 |
+| ruaccent-big-poetry | GOLD | 11124 | 0 | 0.942 | 0.938–0.946 | 0.753 (724) | 58.7 | 541.6 |
+| ruaccent-silero | GOLD | 11124 | 0 | 0.951 | 0.947–0.955 | 0.833 (724) | 47.0 | 442.4 |
+| ruaccent-silero-int8 | GOLD | 11124 | 0 | 0.951 | 0.947–0.955 | 0.829 (724) | 35.7 | 6.7 |
+| silero | GOLD | 11124 | 0 | 0.944 | 0.940–0.949 | 0.753 (724) | 3.9 | 0.8 |
+| stressrnn | GOLD | 11124 | 0 | 0.892 | 0.886–0.897 | 0.767 (724) | 2.7 | 3.6 |
+| simple | GOLD | 11124 | 0 | 0.872 | 0.865–0.878 | 0.000 (724) | 0.6 | 244.8 |
+| kubataba | GOLD | 11124 | 0 | 0.888 | 0.882–0.893 | 0.816 (724) | 1123.3 | 35.3 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
+- ruaccent vs ruaccent-int8: 11124 common targets, ruaccent only right 14, ruaccent-int8 only right 9, p = 0.405.
 - ruaccent vs ruaccent-big-poetry: 11124 common targets, ruaccent only right 114, ruaccent-big-poetry only right 56, p = 1e-05.
-- ruaccent vs stressrnn: 11124 common targets, ruaccent only right 749, stressrnn only right 131, p = 7e-106.
-- ruaccent vs kubataba: 11124 common targets, ruaccent only right 830, kubataba only right 169, p = 3e-105.
-- ruaccent vs ruaccent-int8: 11124 common targets, ruaccent only right 18, ruaccent-int8 only right 9, p = 0.122.
-- ruaccent vs silero: 11124 common targets, ruaccent only right 173, silero only right 137, p = 0.047.
-- ruaccent vs ruaccent-silero: 11124 common targets, ruaccent only right 0, ruaccent-silero only right 46, p = 3e-14.
-- ruaccent vs ruaccent-silero-int8: 11124 common targets, ruaccent only right 15, ruaccent-silero-int8 only right 55, p = 2e-06.
-- ruaccent vs simple: 11124 common targets, ruaccent only right 895, simple only right 49, p = 4e-202.
-- ruaccent-big-poetry vs stressrnn: 11124 common targets, ruaccent-big-poetry only right 748, stressrnn only right 188, p = 1e-79.
-- ruaccent-big-poetry vs kubataba: 11124 common targets, ruaccent-big-poetry only right 834, kubataba only right 231, p = 2e-80.
-- ruaccent-big-poetry vs ruaccent-int8: 11124 common targets, ruaccent-big-poetry only right 67, ruaccent-int8 only right 116, p = 4e-04.
-- ruaccent-big-poetry vs silero: 11124 common targets, ruaccent-big-poetry only right 138, silero only right 160, p = 0.224.
-- ruaccent-big-poetry vs ruaccent-silero: 11124 common targets, ruaccent-big-poetry only right 56, ruaccent-silero only right 160, p = 9e-13.
-- ruaccent-big-poetry vs ruaccent-silero-int8: 11124 common targets, ruaccent-big-poetry only right 64, ruaccent-silero-int8 only right 162, p = 6e-11.
-- ruaccent-big-poetry vs simple: 11124 common targets, ruaccent-big-poetry only right 837, simple only right 49, p = 5e-186.
-- stressrnn vs kubataba: 11124 common targets, stressrnn only right 497, kubataba only right 454, p = 0.173.
-- stressrnn vs ruaccent-int8: 11124 common targets, stressrnn only right 138, ruaccent-int8 only right 747, p = 8e-102.
-- stressrnn vs silero: 11124 common targets, stressrnn only right 161, silero only right 743, p = 6e-90.
-- stressrnn vs ruaccent-silero: 11124 common targets, stressrnn only right 106, ruaccent-silero only right 770, p = 4e-125.
-- stressrnn vs ruaccent-silero-int8: 11124 common targets, stressrnn only right 110, ruaccent-silero-int8 only right 768, p = 4e-122.
-- stressrnn vs simple: 11124 common targets, stressrnn only right 715, simple only right 487, p = 5e-11.
-- kubataba vs ruaccent-int8: 11124 common targets, kubataba only right 178, ruaccent-int8 only right 830, p = 4e-101.
-- kubataba vs silero: 11124 common targets, kubataba only right 199, silero only right 824, p = 7e-91.
-- kubataba vs ruaccent-silero: 11124 common targets, kubataba only right 126, ruaccent-silero only right 833, p = 2e-128.
-- kubataba vs ruaccent-silero-int8: 11124 common targets, kubataba only right 132, ruaccent-silero-int8 only right 833, p = 5e-125.
-- kubataba vs simple: 11124 common targets, kubataba only right 816, simple only right 631, p = 1e-06.
-- ruaccent-int8 vs silero: 11124 common targets, ruaccent-int8 only right 171, silero only right 144, p = 0.143.
-- ruaccent-int8 vs ruaccent-silero: 11124 common targets, ruaccent-int8 only right 9, ruaccent-silero only right 64, p = 2e-11.
-- ruaccent-int8 vs ruaccent-silero-int8: 11124 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 49, p = 4e-15.
-- ruaccent-int8 vs simple: 11124 common targets, ruaccent-int8 only right 889, simple only right 52, p = 1e-197.
-- silero vs ruaccent-silero: 11124 common targets, silero only right 97, ruaccent-silero only right 179, p = 9e-07.
-- silero vs ruaccent-silero-int8: 11124 common targets, silero only right 101, ruaccent-silero-int8 only right 177, p = 6e-06.
+- ruaccent vs ruaccent-silero: 11124 common targets, ruaccent only right 0, ruaccent-silero only right 45, p = 6e-14.
+- ruaccent vs ruaccent-silero-int8: 11124 common targets, ruaccent only right 12, ruaccent-silero-int8 only right 54, p = 2e-07.
+- ruaccent vs silero: 11124 common targets, ruaccent only right 168, silero only right 136, p = 0.075.
+- ruaccent vs stressrnn: 11124 common targets, ruaccent only right 749, stressrnn only right 130, p = 2e-106.
+- ruaccent vs simple: 11124 common targets, ruaccent only right 890, simple only right 48, p = 1e-201.
+- ruaccent vs kubataba: 11124 common targets, ruaccent only right 830, kubataba only right 168, p = 9e-106.
+- ruaccent-int8 vs ruaccent-big-poetry: 11124 common targets, ruaccent-int8 only right 117, ruaccent-big-poetry only right 64, p = 1e-04.
+- ruaccent-int8 vs ruaccent-silero: 11124 common targets, ruaccent-int8 only right 9, ruaccent-silero only right 59, p = 4e-10.
+- ruaccent-int8 vs ruaccent-silero-int8: 11124 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 47, p = 1e-14.
+- ruaccent-int8 vs silero: 11124 common targets, ruaccent-int8 only right 166, silero only right 139, p = 0.136.
+- ruaccent-int8 vs stressrnn: 11124 common targets, ruaccent-int8 only right 748, stressrnn only right 134, p = 4e-104.
+- ruaccent-int8 vs simple: 11124 common targets, ruaccent-int8 only right 887, simple only right 50, p = 6e-199.
+- ruaccent-int8 vs kubataba: 11124 common targets, ruaccent-int8 only right 829, kubataba only right 172, p = 1e-103.
+- ruaccent-big-poetry vs ruaccent-silero: 11124 common targets, ruaccent-big-poetry only right 56, ruaccent-silero only right 159, p = 1e-12.
+- ruaccent-big-poetry vs ruaccent-silero-int8: 11124 common targets, ruaccent-big-poetry only right 62, ruaccent-silero-int8 only right 162, p = 2e-11.
+- ruaccent-big-poetry vs silero: 11124 common targets, ruaccent-big-poetry only right 133, silero only right 159, p = 0.143.
+- ruaccent-big-poetry vs stressrnn: 11124 common targets, ruaccent-big-poetry only right 748, stressrnn only right 187, p = 5e-80.
+- ruaccent-big-poetry vs simple: 11124 common targets, ruaccent-big-poetry only right 832, simple only right 48, p = 1e-185.
+- ruaccent-big-poetry vs kubataba: 11124 common targets, ruaccent-big-poetry only right 834, kubataba only right 230, p = 7e-81.
+- ruaccent-silero vs ruaccent-silero-int8: 11124 common targets, ruaccent-silero only right 12, ruaccent-silero-int8 only right 9, p = 0.664.
+- ruaccent-silero vs silero: 11124 common targets, ruaccent-silero only right 174, silero only right 97, p = 3e-06.
+- ruaccent-silero vs stressrnn: 11124 common targets, ruaccent-silero only right 770, stressrnn only right 106, p = 4e-125.
+- ruaccent-silero vs simple: 11124 common targets, ruaccent-silero only right 901, simple only right 14, p = 2e-245.
+- ruaccent-silero vs kubataba: 11124 common targets, ruaccent-silero only right 833, kubataba only right 126, p = 2e-128.
+- ruaccent-silero-int8 vs silero: 11124 common targets, ruaccent-silero-int8 only right 172, silero only right 98, p = 8e-06.
+- ruaccent-silero-int8 vs stressrnn: 11124 common targets, ruaccent-silero-int8 only right 769, stressrnn only right 108, p = 1e-123.
+- ruaccent-silero-int8 vs simple: 11124 common targets, ruaccent-silero-int8 only right 898, simple only right 14, p = 2e-244.
+- ruaccent-silero-int8 vs kubataba: 11124 common targets, ruaccent-silero-int8 only right 832, kubataba only right 128, p = 5e-127.
+- silero vs stressrnn: 11124 common targets, silero only right 748, stressrnn only right 161, p = 5e-91.
 - silero vs simple: 11124 common targets, silero only right 832, simple only right 22, p = 4e-214.
-- ruaccent-silero vs ruaccent-silero-int8: 11124 common targets, ruaccent-silero only right 15, ruaccent-silero-int8 only right 9, p = 0.307.
-- ruaccent-silero vs simple: 11124 common targets, ruaccent-silero only right 906, simple only right 14, p = 7e-247.
-- ruaccent-silero-int8 vs simple: 11124 common targets, ruaccent-silero-int8 only right 900, simple only right 14, p = 4e-245.
+- silero vs kubataba: 11124 common targets, silero only right 824, kubataba only right 194, p = 6e-93.
+- stressrnn vs simple: 11124 common targets, stressrnn only right 715, simple only right 492, p = 1e-10.
+- stressrnn vs kubataba: 11124 common targets, stressrnn only right 497, kubataba only right 454, p = 0.173.
+- simple vs kubataba: 11124 common targets, simple only right 631, kubataba only right 811, p = 2e-06.
 
 ### ru / wiktionary — GOLD
 
@@ -99,54 +99,45 @@ Labels agree with the RUAccent accent dictionary, unambiguous entries on 92.0% o
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| simple | GOLD | 137221 | 0 | 0.916 | 0.914–0.917 | 0.007 (9410) | 0.0 | 12.2 |
-| kubataba | GOLD | 137221 | 0 | 0.936 | 0.935–0.938 | 0.811 (9410) | 303.5 | 6.7 |
-| stressrnn | GOLD | 137221 | 0 | 0.914 | 0.912–0.915 | 0.739 (9410) | 0.3 | 1.0 |
-| silero | GOLD | 137221 | 0 | 0.985 | 0.985–0.986 | 0.908 (9410) | 0.5 | 2.1 |
-| ruaccent-int8 | GOLD | 137221 | 0 | 0.976 | 0.975–0.977 | 0.925 (9410) | 8.9 | 8.6 |
-| ruaccent | GOLD | 137221 | 0 | 0.976 | 0.975–0.977 | 0.926 (9410) | 19.9 | 12.8 |
-| ruaccent-silero-int8 | GOLD | 137221 | 0 | 0.990 | 0.989–0.990 | 0.933 (9410) | 10.1 | 6.4 |
-| ruaccent-silero | GOLD | 137221 | 0 | 0.990 | 0.989–0.990 | 0.933 (9410) | 20.9 | 15.6 |
-| ruaccent-big-poetry | GOLD | 137221 | 0 | 0.974 | 0.973–0.975 | 0.893 (9410) | 33.6 | 22.9 |
+| ruaccent | GOLD | 137221 | 0 | 0.976 | 0.975–0.977 | 0.926 (9410) | 44.2 | 0.9 |
+| ruaccent-int8 | GOLD | 137221 | 0 | 0.976 | 0.975–0.977 | 0.925 (9410) | 15.2 | 0.9 |
+| ruaccent-big-poetry | GOLD | 137221 | 0 | 0.974 | 0.973–0.975 | 0.893 (9410) | 70.4 | 2.6 |
+| ruaccent-silero | GOLD | 137221 | 0 | 0.990 | 0.989–0.990 | 0.933 (9410) | 46.0 | 2.0 |
+| ruaccent-silero-int8 | GOLD | 137221 | 0 | 0.990 | 0.989–0.990 | 0.933 (9410) | 19.0 | 1.1 |
+| silero | GOLD | 137221 | 0 | 0.985 | 0.985–0.986 | 0.908 (9410) | 1.0 | 0.2 |
+| stressrnn | GOLD | 137221 | 0 | 0.914 | 0.912–0.915 | 0.739 (9410) | 0.6 | 0.1 |
+| simple | GOLD | 137221 | 0 | 0.916 | 0.914–0.917 | 0.007 (9410) | 0.1 | 10.4 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- simple vs kubataba: 137221 common targets, simple only right 6291, kubataba only right 9092, p = 2e-113.
-- simple vs stressrnn: 137221 common targets, simple only right 8202, stressrnn only right 7921, p = 0.027.
-- simple vs silero: 137221 common targets, simple only right 232, silero only right 9786, p < 1e-300.
-- simple vs ruaccent-int8: 137221 common targets, simple only right 1858, ruaccent-int8 only right 10112, p < 1e-300.
-- simple vs ruaccent: 137221 common targets, simple only right 1837, ruaccent only right 10117, p < 1e-300.
-- simple vs ruaccent-silero-int8: 137221 common targets, simple only right 92, ruaccent-silero-int8 only right 10261, p < 1e-300.
-- simple vs ruaccent-silero: 137221 common targets, simple only right 92, ruaccent-silero only right 10265, p < 1e-300.
-- simple vs ruaccent-big-poetry: 137221 common targets, simple only right 1837, ruaccent-big-poetry only right 9807, p < 1e-300.
-- kubataba vs stressrnn: 137221 common targets, kubataba only right 8155, stressrnn only right 5073, p = 2e-159.
-- kubataba vs silero: 137221 common targets, kubataba only right 1167, silero only right 7920, p < 1e-300.
-- kubataba vs ruaccent-int8: 137221 common targets, kubataba only right 2538, ruaccent-int8 only right 7991, p < 1e-300.
-- kubataba vs ruaccent: 137221 common targets, kubataba only right 2517, ruaccent only right 7996, p < 1e-300.
-- kubataba vs ruaccent-silero-int8: 137221 common targets, kubataba only right 717, ruaccent-silero-int8 only right 8085, p < 1e-300.
-- kubataba vs ruaccent-silero: 137221 common targets, kubataba only right 716, ruaccent-silero only right 8088, p < 1e-300.
-- kubataba vs ruaccent-big-poetry: 137221 common targets, kubataba only right 2719, ruaccent-big-poetry only right 7888, p < 1e-300.
-- stressrnn vs silero: 137221 common targets, stressrnn only right 817, silero only right 10652, p < 1e-300.
-- stressrnn vs ruaccent-int8: 137221 common targets, stressrnn only right 1849, ruaccent-int8 only right 10384, p < 1e-300.
-- stressrnn vs ruaccent: 137221 common targets, stressrnn only right 1832, ruaccent only right 10393, p < 1e-300.
-- stressrnn vs ruaccent-silero-int8: 137221 common targets, stressrnn only right 570, ruaccent-silero-int8 only right 11020, p < 1e-300.
-- stressrnn vs ruaccent-silero: 137221 common targets, stressrnn only right 575, ruaccent-silero only right 11029, p < 1e-300.
-- stressrnn vs ruaccent-big-poetry: 137221 common targets, stressrnn only right 2019, ruaccent-big-poetry only right 10270, p < 1e-300.
-- silero vs ruaccent-int8: 137221 common targets, silero only right 2416, ruaccent-int8 only right 1116, p = 2e-108.
-- silero vs ruaccent: 137221 common targets, silero only right 2394, ruaccent only right 1120, p = 1e-104.
-- silero vs ruaccent-silero-int8: 137221 common targets, silero only right 615, ruaccent-silero-int8 only right 1230, p = 3e-47.
-- silero vs ruaccent-silero: 137221 common targets, silero only right 615, ruaccent-silero only right 1234, p = 1e-47.
-- silero vs ruaccent-big-poetry: 137221 common targets, silero only right 2710, ruaccent-big-poetry only right 1126, p = 2e-148.
-- ruaccent-int8 vs ruaccent: 137221 common targets, ruaccent-int8 only right 120, ruaccent only right 146, p = 0.125.
-- ruaccent-int8 vs ruaccent-silero-int8: 137221 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 1915, p < 1e-300.
-- ruaccent-int8 vs ruaccent-silero: 137221 common targets, ruaccent-int8 only right 59, ruaccent-silero only right 1978, p < 1e-300.
-- ruaccent-int8 vs ruaccent-big-poetry: 137221 common targets, ruaccent-int8 only right 686, ruaccent-big-poetry only right 402, p = 6e-18.
-- ruaccent vs ruaccent-silero-int8: 137221 common targets, ruaccent only right 63, ruaccent-silero-int8 only right 1952, p < 1e-300.
-- ruaccent vs ruaccent-silero: 137221 common targets, ruaccent only right 0, ruaccent-silero only right 1893, p < 1e-300.
+- ruaccent vs ruaccent-int8: 137221 common targets, ruaccent only right 146, ruaccent-int8 only right 120, p = 0.125.
 - ruaccent vs ruaccent-big-poetry: 137221 common targets, ruaccent only right 630, ruaccent-big-poetry only right 320, p = 5e-24.
-- ruaccent-silero-int8 vs ruaccent-silero: 137221 common targets, ruaccent-silero-int8 only right 59, ruaccent-silero only right 63, p = 0.786.
-- ruaccent-silero-int8 vs ruaccent-big-poetry: 137221 common targets, ruaccent-silero-int8 only right 2518, ruaccent-big-poetry only right 319, p < 1e-300.
-- ruaccent-silero vs ruaccent-big-poetry: 137221 common targets, ruaccent-silero only right 2523, ruaccent-big-poetry only right 320, p < 1e-300.
+- ruaccent vs ruaccent-silero: 137221 common targets, ruaccent only right 0, ruaccent-silero only right 1893, p < 1e-300.
+- ruaccent vs ruaccent-silero-int8: 137221 common targets, ruaccent only right 63, ruaccent-silero-int8 only right 1952, p < 1e-300.
+- ruaccent vs silero: 137221 common targets, ruaccent only right 1120, silero only right 2394, p = 1e-104.
+- ruaccent vs stressrnn: 137221 common targets, ruaccent only right 10393, stressrnn only right 1832, p < 1e-300.
+- ruaccent vs simple: 137221 common targets, ruaccent only right 10117, simple only right 1837, p < 1e-300.
+- ruaccent-int8 vs ruaccent-big-poetry: 137221 common targets, ruaccent-int8 only right 686, ruaccent-big-poetry only right 402, p = 6e-18.
+- ruaccent-int8 vs ruaccent-silero: 137221 common targets, ruaccent-int8 only right 59, ruaccent-silero only right 1978, p < 1e-300.
+- ruaccent-int8 vs ruaccent-silero-int8: 137221 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 1915, p < 1e-300.
+- ruaccent-int8 vs silero: 137221 common targets, ruaccent-int8 only right 1116, silero only right 2416, p = 2e-108.
+- ruaccent-int8 vs stressrnn: 137221 common targets, ruaccent-int8 only right 10384, stressrnn only right 1849, p < 1e-300.
+- ruaccent-int8 vs simple: 137221 common targets, ruaccent-int8 only right 10112, simple only right 1858, p < 1e-300.
+- ruaccent-big-poetry vs ruaccent-silero: 137221 common targets, ruaccent-big-poetry only right 320, ruaccent-silero only right 2523, p < 1e-300.
+- ruaccent-big-poetry vs ruaccent-silero-int8: 137221 common targets, ruaccent-big-poetry only right 319, ruaccent-silero-int8 only right 2518, p < 1e-300.
+- ruaccent-big-poetry vs silero: 137221 common targets, ruaccent-big-poetry only right 1126, silero only right 2710, p = 2e-148.
+- ruaccent-big-poetry vs stressrnn: 137221 common targets, ruaccent-big-poetry only right 10270, stressrnn only right 2019, p < 1e-300.
+- ruaccent-big-poetry vs simple: 137221 common targets, ruaccent-big-poetry only right 9807, simple only right 1837, p < 1e-300.
+- ruaccent-silero vs ruaccent-silero-int8: 137221 common targets, ruaccent-silero only right 63, ruaccent-silero-int8 only right 59, p = 0.786.
+- ruaccent-silero vs silero: 137221 common targets, ruaccent-silero only right 1234, silero only right 615, p = 1e-47.
+- ruaccent-silero vs stressrnn: 137221 common targets, ruaccent-silero only right 11029, stressrnn only right 575, p < 1e-300.
+- ruaccent-silero vs simple: 137221 common targets, ruaccent-silero only right 10265, simple only right 92, p < 1e-300.
+- ruaccent-silero-int8 vs silero: 137221 common targets, ruaccent-silero-int8 only right 1230, silero only right 615, p = 3e-47.
+- ruaccent-silero-int8 vs stressrnn: 137221 common targets, ruaccent-silero-int8 only right 11020, stressrnn only right 570, p < 1e-300.
+- ruaccent-silero-int8 vs simple: 137221 common targets, ruaccent-silero-int8 only right 10261, simple only right 92, p < 1e-300.
+- silero vs stressrnn: 137221 common targets, silero only right 10652, stressrnn only right 817, p < 1e-300.
+- silero vs simple: 137221 common targets, silero only right 9786, simple only right 232, p < 1e-300.
+- stressrnn vs simple: 137221 common targets, stressrnn only right 7921, simple only right 8202, p = 0.027.
 
 ### ru / homograph-eval — SILVER
 
@@ -158,54 +149,54 @@ Every target is a homograph, so a one-stress dictionary disagrees by design; thi
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| ruaccent | SILVER | 1727 | 0 | 0.888 | 0.872–0.902 | 0.896 (1660) | 87.4 | 1.9 |
-| ruaccent-int8 | SILVER | 1727 | 0 | 0.892 | 0.875–0.907 | 0.900 (1660) | 43.6 | 1.5 |
-| ruaccent-big-poetry | SILVER | 1727 | 0 | 0.852 | 0.834–0.867 | 0.858 (1660) | 128.5 | 3.3 |
-| stressrnn | SILVER | 1727 | 0 | 0.521 | 0.499–0.543 | 0.509 (1660) | 0.4 | 0.1 |
-| kubataba | SILVER | 1727 | 0 | 0.583 | 0.561–0.606 | 0.575 (1660) | 200.6 | 0.1 |
-| silero | SILVER | 1727 | 0 | 0.816 | 0.797–0.834 | 0.814 (1660) | 1.8 | 0.2 |
-| ruaccent-silero | SILVER | 1727 | 0 | 0.888 | 0.872–0.902 | 0.896 (1660) | 93.9 | 1.8 |
-| ruaccent-silero-int8 | SILVER | 1727 | 0 | 0.892 | 0.875–0.907 | 0.900 (1660) | 47.4 | 1.4 |
-| simple | SILVER | 1727 | 0 | 0.027 | 0.019–0.034 | 0.000 (1660) | 0.1 | 8.6 |
+| ruaccent | SILVER | 1727 | 0 | 0.888 | 0.872–0.902 | 0.896 (1660) | 288.5 | 3.5 |
+| ruaccent-int8 | SILVER | 1727 | 0 | 0.892 | 0.875–0.906 | 0.900 (1660) | 229.2 | 3.8 |
+| ruaccent-big-poetry | SILVER | 1727 | 0 | 0.852 | 0.834–0.867 | 0.858 (1660) | 823.1 | 18.6 |
+| ruaccent-silero | SILVER | 1727 | 0 | 0.888 | 0.872–0.902 | 0.896 (1660) | 497.5 | 7.9 |
+| ruaccent-silero-int8 | SILVER | 1727 | 0 | 0.892 | 0.875–0.906 | 0.900 (1660) | 351.4 | 13.2 |
+| silero | SILVER | 1727 | 0 | 0.816 | 0.797–0.834 | 0.814 (1660) | 12.0 | 4.9 |
+| stressrnn | SILVER | 1727 | 0 | 0.521 | 0.499–0.543 | 0.509 (1660) | 3.2 | 0.4 |
+| simple | SILVER | 1727 | 0 | 0.027 | 0.019–0.034 | 0.000 (1660) | 0.4 | 127.8 |
+| kubataba | SILVER | 1727 | 0 | 0.583 | 0.561–0.606 | 0.575 (1660) | 2774.2 | 2.5 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- ruaccent vs ruaccent-int8: 1727 common targets, ruaccent only right 24, ruaccent-int8 only right 30, p = 0.497.
+- ruaccent vs ruaccent-int8: 1727 common targets, ruaccent only right 25, ruaccent-int8 only right 31, p = 0.504.
 - ruaccent vs ruaccent-big-poetry: 1727 common targets, ruaccent only right 164, ruaccent-big-poetry only right 101, p = 1e-04.
-- ruaccent vs stressrnn: 1727 common targets, ruaccent only right 729, stressrnn only right 94, p = 2e-122.
-- ruaccent vs kubataba: 1727 common targets, ruaccent only right 635, kubataba only right 108, p = 1e-91.
-- ruaccent vs silero: 1727 common targets, ruaccent only right 230, silero only right 105, p = 7e-12.
 - ruaccent vs ruaccent-silero: 1727 common targets, ruaccent only right 0, ruaccent-silero only right 0, p = 1.000.
-- ruaccent vs ruaccent-silero-int8: 1727 common targets, ruaccent only right 24, ruaccent-silero-int8 only right 30, p = 0.497.
+- ruaccent vs ruaccent-silero-int8: 1727 common targets, ruaccent only right 25, ruaccent-silero-int8 only right 31, p = 0.504.
+- ruaccent vs silero: 1727 common targets, ruaccent only right 230, silero only right 105, p = 7e-12.
+- ruaccent vs stressrnn: 1727 common targets, ruaccent only right 729, stressrnn only right 94, p = 2e-122.
 - ruaccent vs simple: 1727 common targets, ruaccent only right 1488, simple only right 0, p < 1e-300.
-- ruaccent-int8 vs ruaccent-big-poetry: 1727 common targets, ruaccent-int8 only right 161, ruaccent-big-poetry only right 92, p = 2e-05.
-- ruaccent-int8 vs stressrnn: 1727 common targets, ruaccent-int8 only right 730, stressrnn only right 89, p = 5e-126.
-- ruaccent-int8 vs kubataba: 1727 common targets, ruaccent-int8 only right 632, kubataba only right 99, p = 7e-96.
-- ruaccent-int8 vs silero: 1727 common targets, ruaccent-int8 only right 233, silero only right 102, p = 6e-13.
-- ruaccent-int8 vs ruaccent-silero: 1727 common targets, ruaccent-int8 only right 30, ruaccent-silero only right 24, p = 0.497.
+- ruaccent vs kubataba: 1727 common targets, ruaccent only right 635, kubataba only right 108, p = 1e-91.
+- ruaccent-int8 vs ruaccent-big-poetry: 1727 common targets, ruaccent-int8 only right 159, ruaccent-big-poetry only right 90, p = 1e-05.
+- ruaccent-int8 vs ruaccent-silero: 1727 common targets, ruaccent-int8 only right 31, ruaccent-silero only right 25, p = 0.504.
 - ruaccent-int8 vs ruaccent-silero-int8: 1727 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 0, p = 1.000.
+- ruaccent-int8 vs silero: 1727 common targets, ruaccent-int8 only right 232, silero only right 101, p = 5e-13.
+- ruaccent-int8 vs stressrnn: 1727 common targets, ruaccent-int8 only right 731, stressrnn only right 90, p = 1e-125.
 - ruaccent-int8 vs simple: 1727 common targets, ruaccent-int8 only right 1494, simple only right 0, p < 1e-300.
-- ruaccent-big-poetry vs stressrnn: 1727 common targets, ruaccent-big-poetry only right 694, stressrnn only right 122, p = 7e-98.
-- ruaccent-big-poetry vs kubataba: 1727 common targets, ruaccent-big-poetry only right 587, kubataba only right 123, p = 3e-73.
-- ruaccent-big-poetry vs silero: 1727 common targets, ruaccent-big-poetry only right 230, silero only right 168, p = 0.002.
+- ruaccent-int8 vs kubataba: 1727 common targets, ruaccent-int8 only right 633, kubataba only right 100, p = 2e-95.
 - ruaccent-big-poetry vs ruaccent-silero: 1727 common targets, ruaccent-big-poetry only right 101, ruaccent-silero only right 164, p = 1e-04.
-- ruaccent-big-poetry vs ruaccent-silero-int8: 1727 common targets, ruaccent-big-poetry only right 92, ruaccent-silero-int8 only right 161, p = 2e-05.
+- ruaccent-big-poetry vs ruaccent-silero-int8: 1727 common targets, ruaccent-big-poetry only right 90, ruaccent-silero-int8 only right 159, p = 1e-05.
+- ruaccent-big-poetry vs silero: 1727 common targets, ruaccent-big-poetry only right 230, silero only right 168, p = 0.002.
+- ruaccent-big-poetry vs stressrnn: 1727 common targets, ruaccent-big-poetry only right 694, stressrnn only right 122, p = 7e-98.
 - ruaccent-big-poetry vs simple: 1727 common targets, ruaccent-big-poetry only right 1425, simple only right 0, p < 1e-300.
-- stressrnn vs kubataba: 1727 common targets, stressrnn only right 135, kubataba only right 243, p = 3e-08.
-- stressrnn vs silero: 1727 common targets, stressrnn only right 179, silero only right 689, p = 3e-71.
-- stressrnn vs ruaccent-silero: 1727 common targets, stressrnn only right 94, ruaccent-silero only right 729, p = 2e-122.
-- stressrnn vs ruaccent-silero-int8: 1727 common targets, stressrnn only right 89, ruaccent-silero-int8 only right 730, p = 5e-126.
-- stressrnn vs simple: 1727 common targets, stressrnn only right 861, simple only right 8, p = 4e-243.
-- kubataba vs silero: 1727 common targets, kubataba only right 186, silero only right 588, p = 2e-49.
-- kubataba vs ruaccent-silero: 1727 common targets, kubataba only right 108, ruaccent-silero only right 635, p = 1e-91.
-- kubataba vs ruaccent-silero-int8: 1727 common targets, kubataba only right 99, ruaccent-silero-int8 only right 632, p = 7e-96.
-- kubataba vs simple: 1727 common targets, kubataba only right 970, simple only right 9, p = 9e-274.
-- silero vs ruaccent-silero: 1727 common targets, silero only right 105, ruaccent-silero only right 230, p = 7e-12.
-- silero vs ruaccent-silero-int8: 1727 common targets, silero only right 102, ruaccent-silero-int8 only right 233, p = 6e-13.
-- silero vs simple: 1727 common targets, silero only right 1363, simple only right 0, p < 1e-300.
-- ruaccent-silero vs ruaccent-silero-int8: 1727 common targets, ruaccent-silero only right 24, ruaccent-silero-int8 only right 30, p = 0.497.
+- ruaccent-big-poetry vs kubataba: 1727 common targets, ruaccent-big-poetry only right 587, kubataba only right 123, p = 3e-73.
+- ruaccent-silero vs ruaccent-silero-int8: 1727 common targets, ruaccent-silero only right 25, ruaccent-silero-int8 only right 31, p = 0.504.
+- ruaccent-silero vs silero: 1727 common targets, ruaccent-silero only right 230, silero only right 105, p = 7e-12.
+- ruaccent-silero vs stressrnn: 1727 common targets, ruaccent-silero only right 729, stressrnn only right 94, p = 2e-122.
 - ruaccent-silero vs simple: 1727 common targets, ruaccent-silero only right 1488, simple only right 0, p < 1e-300.
+- ruaccent-silero vs kubataba: 1727 common targets, ruaccent-silero only right 635, kubataba only right 108, p = 1e-91.
+- ruaccent-silero-int8 vs silero: 1727 common targets, ruaccent-silero-int8 only right 232, silero only right 101, p = 5e-13.
+- ruaccent-silero-int8 vs stressrnn: 1727 common targets, ruaccent-silero-int8 only right 731, stressrnn only right 90, p = 1e-125.
 - ruaccent-silero-int8 vs simple: 1727 common targets, ruaccent-silero-int8 only right 1494, simple only right 0, p < 1e-300.
+- ruaccent-silero-int8 vs kubataba: 1727 common targets, ruaccent-silero-int8 only right 633, kubataba only right 100, p = 2e-95.
+- silero vs stressrnn: 1727 common targets, silero only right 689, stressrnn only right 179, p = 3e-71.
+- silero vs simple: 1727 common targets, silero only right 1363, simple only right 0, p < 1e-300.
+- silero vs kubataba: 1727 common targets, silero only right 588, kubataba only right 186, p = 2e-49.
+- stressrnn vs simple: 1727 common targets, stressrnn only right 861, simple only right 8, p = 4e-243.
+- stressrnn vs kubataba: 1727 common targets, stressrnn only right 135, kubataba only right 243, p = 3e-08.
+- simple vs kubataba: 1727 common targets, simple only right 9, kubataba only right 970, p = 9e-274.
 
 ### ru / prose-accents — SILVER
 
@@ -217,54 +208,54 @@ Labels agree with the RUAccent accent dictionary, unambiguous entries on 90.9% o
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| ruaccent | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.829 (1298) | 54.6 | 1.5 |
-| ruaccent-int8 | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.832 (1298) | 27.8 | 1.0 |
-| ruaccent-big-poetry | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.825 (1298) | 73.4 | 2.1 |
-| stressrnn | SILVER | 16839 | 0 | 0.921 | 0.916–0.926 | 0.836 (1298) | 0.5 | 0.1 |
-| kubataba | SILVER | 16839 | 0 | 0.968 | 0.965–0.971 | 0.946 (1298) | 664.6 | 0.1 |
-| silero | SILVER | 16839 | 0 | 0.959 | 0.956–0.962 | 0.816 (1298) | 1.7 | 0.2 |
-| ruaccent-silero | SILVER | 16839 | 0 | 0.963 | 0.960–0.966 | 0.831 (1298) | 72.9 | 1.6 |
-| ruaccent-silero-int8 | SILVER | 16839 | 0 | 0.963 | 0.961–0.966 | 0.834 (1298) | 46.6 | 1.2 |
-| simple | SILVER | 16839 | 0 | 0.885 | 0.880–0.889 | 0.002 (1298) | 0.1 | 8.8 |
+| ruaccent | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.829 (1298) | 52.1 | 1.1 |
+| ruaccent-int8 | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.832 (1298) | 20.7 | 0.9 |
+| ruaccent-big-poetry | SILVER | 16839 | 0 | 0.944 | 0.940–0.947 | 0.825 (1298) | 85.9 | 2.2 |
+| ruaccent-silero | SILVER | 16839 | 0 | 0.963 | 0.960–0.966 | 0.831 (1298) | 55.2 | 2.1 |
+| ruaccent-silero-int8 | SILVER | 16839 | 0 | 0.963 | 0.961–0.966 | 0.834 (1298) | 21.7 | 1.1 |
+| silero | SILVER | 16839 | 0 | 0.961 | 0.958–0.964 | 0.816 (1298) | 1.3 | 0.2 |
+| stressrnn | SILVER | 16839 | 0 | 0.921 | 0.916–0.926 | 0.836 (1298) | 0.7 | 0.1 |
+| simple | SILVER | 16839 | 0 | 0.886 | 0.881–0.891 | 0.002 (1298) | 0.1 | 10.3 |
+| kubataba | SILVER | 16839 | 0 | 0.968 | 0.965–0.971 | 0.946 (1298) | 2000.4 | 0.1 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
 - ruaccent vs ruaccent-int8: 16839 common targets, ruaccent only right 19, ruaccent-int8 only right 22, p = 0.755.
 - ruaccent vs ruaccent-big-poetry: 16839 common targets, ruaccent only right 76, ruaccent-big-poetry only right 71, p = 0.742.
-- ruaccent vs stressrnn: 16839 common targets, ruaccent only right 908, stressrnn only right 523, p = 2e-24.
-- ruaccent vs kubataba: 16839 common targets, ruaccent only right 284, kubataba only right 683, p = 1e-38.
-- ruaccent vs silero: 16839 common targets, ruaccent only right 191, silero only right 449, p = 7e-25.
 - ruaccent vs ruaccent-silero: 16839 common targets, ruaccent only right 0, ruaccent-silero only right 327, p = 7e-99.
 - ruaccent vs ruaccent-silero-int8: 16839 common targets, ruaccent only right 7, ruaccent-silero-int8 only right 338, p = 3e-90.
-- ruaccent vs simple: 16839 common targets, ruaccent only right 1331, simple only right 334, p = 1e-140.
+- ruaccent vs silero: 16839 common targets, ruaccent only right 164, silero only right 450, p = 1e-31.
+- ruaccent vs stressrnn: 16839 common targets, ruaccent only right 908, stressrnn only right 523, p = 2e-24.
+- ruaccent vs simple: 16839 common targets, ruaccent only right 1305, simple only right 335, p = 5e-135.
+- ruaccent vs kubataba: 16839 common targets, ruaccent only right 284, kubataba only right 683, p = 1e-38.
 - ruaccent-int8 vs ruaccent-big-poetry: 16839 common targets, ruaccent-int8 only right 86, ruaccent-big-poetry only right 78, p = 0.585.
-- ruaccent-int8 vs stressrnn: 16839 common targets, ruaccent-int8 only right 908, stressrnn only right 520, p = 7e-25.
-- ruaccent-int8 vs kubataba: 16839 common targets, ruaccent-int8 only right 282, kubataba only right 678, p = 3e-38.
-- ruaccent-int8 vs silero: 16839 common targets, ruaccent-int8 only right 190, silero only right 445, p = 2e-24.
 - ruaccent-int8 vs ruaccent-silero: 16839 common targets, ruaccent-int8 only right 11, ruaccent-silero only right 335, p = 3e-84.
 - ruaccent-int8 vs ruaccent-silero-int8: 16839 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 328, p = 4e-99.
-- ruaccent-int8 vs simple: 16839 common targets, ruaccent-int8 only right 1335, simple only right 335, p = 4e-141.
-- ruaccent-big-poetry vs stressrnn: 16839 common targets, ruaccent-big-poetry only right 906, stressrnn only right 526, p = 7e-24.
-- ruaccent-big-poetry vs kubataba: 16839 common targets, ruaccent-big-poetry only right 290, kubataba only right 694, p = 7e-39.
-- ruaccent-big-poetry vs silero: 16839 common targets, ruaccent-big-poetry only right 204, silero only right 467, p = 1e-24.
+- ruaccent-int8 vs silero: 16839 common targets, ruaccent-int8 only right 163, silero only right 446, p = 2e-31.
+- ruaccent-int8 vs stressrnn: 16839 common targets, ruaccent-int8 only right 908, stressrnn only right 520, p = 7e-25.
+- ruaccent-int8 vs simple: 16839 common targets, ruaccent-int8 only right 1309, simple only right 336, p = 2e-135.
+- ruaccent-int8 vs kubataba: 16839 common targets, ruaccent-int8 only right 282, kubataba only right 678, p = 3e-38.
 - ruaccent-big-poetry vs ruaccent-silero: 16839 common targets, ruaccent-big-poetry only right 71, ruaccent-silero only right 403, p = 2e-57.
 - ruaccent-big-poetry vs ruaccent-silero-int8: 16839 common targets, ruaccent-big-poetry only right 66, ruaccent-silero-int8 only right 402, p = 8e-60.
-- ruaccent-big-poetry vs simple: 16839 common targets, ruaccent-big-poetry only right 1326, simple only right 334, p = 1e-139.
-- stressrnn vs kubataba: 16839 common targets, stressrnn only right 214, kubataba only right 998, p = 3e-121.
-- stressrnn vs silero: 16839 common targets, stressrnn only right 306, silero only right 949, p = 7e-77.
-- stressrnn vs ruaccent-silero: 16839 common targets, stressrnn only right 278, ruaccent-silero only right 990, p = 6e-94.
-- stressrnn vs ruaccent-silero-int8: 16839 common targets, stressrnn only right 274, ruaccent-silero-int8 only right 990, p = 2e-95.
-- stressrnn vs simple: 16839 common targets, stressrnn only right 1408, simple only right 796, p = 3e-39.
-- kubataba vs silero: 16839 common targets, kubataba only right 442, silero only right 301, p = 3e-07.
-- kubataba vs ruaccent-silero: 16839 common targets, kubataba only right 357, ruaccent-silero only right 285, p = 0.005.
-- kubataba vs ruaccent-silero-int8: 16839 common targets, kubataba only right 352, ruaccent-silero-int8 only right 284, p = 0.008.
-- kubataba vs simple: 16839 common targets, kubataba only right 1628, simple only right 232, p = 7e-258.
-- silero vs ruaccent-silero: 16839 common targets, silero only right 131, ruaccent-silero only right 200, p = 2e-04.
-- silero vs ruaccent-silero-int8: 16839 common targets, silero only right 126, ruaccent-silero-int8 only right 199, p = 6e-05.
-- silero vs simple: 16839 common targets, silero only right 1288, simple only right 33, p < 1e-300.
+- ruaccent-big-poetry vs silero: 16839 common targets, ruaccent-big-poetry only right 177, silero only right 468, p = 3e-31.
+- ruaccent-big-poetry vs stressrnn: 16839 common targets, ruaccent-big-poetry only right 906, stressrnn only right 526, p = 7e-24.
+- ruaccent-big-poetry vs simple: 16839 common targets, ruaccent-big-poetry only right 1300, simple only right 335, p = 5e-134.
+- ruaccent-big-poetry vs kubataba: 16839 common targets, ruaccent-big-poetry only right 290, kubataba only right 694, p = 7e-39.
 - ruaccent-silero vs ruaccent-silero-int8: 16839 common targets, ruaccent-silero only right 7, ruaccent-silero-int8 only right 11, p = 0.481.
-- ruaccent-silero vs simple: 16839 common targets, ruaccent-silero only right 1344, simple only right 20, p < 1e-300.
-- ruaccent-silero-int8 vs simple: 16839 common targets, ruaccent-silero-int8 only right 1348, simple only right 20, p < 1e-300.
+- ruaccent-silero vs silero: 16839 common targets, ruaccent-silero only right 172, silero only right 131, p = 0.021.
+- ruaccent-silero vs stressrnn: 16839 common targets, ruaccent-silero only right 990, stressrnn only right 278, p = 6e-94.
+- ruaccent-silero vs simple: 16839 common targets, ruaccent-silero only right 1317, simple only right 20, p < 1e-300.
+- ruaccent-silero vs kubataba: 16839 common targets, ruaccent-silero only right 285, kubataba only right 357, p = 0.005.
+- ruaccent-silero-int8 vs silero: 16839 common targets, ruaccent-silero-int8 only right 171, silero only right 126, p = 0.011.
+- ruaccent-silero-int8 vs stressrnn: 16839 common targets, ruaccent-silero-int8 only right 990, stressrnn only right 274, p = 2e-95.
+- ruaccent-silero-int8 vs simple: 16839 common targets, ruaccent-silero-int8 only right 1321, simple only right 20, p < 1e-300.
+- ruaccent-silero-int8 vs kubataba: 16839 common targets, ruaccent-silero-int8 only right 284, kubataba only right 352, p = 0.008.
+- silero vs stressrnn: 16839 common targets, silero only right 977, stressrnn only right 306, p = 6e-82.
+- silero vs simple: 16839 common targets, silero only right 1289, simple only right 33, p < 1e-300.
+- silero vs kubataba: 16839 common targets, silero only right 301, kubataba only right 414, p = 3e-05.
+- stressrnn vs simple: 16839 common targets, stressrnn only right 1408, simple only right 823, p = 2e-35.
+- stressrnn vs kubataba: 16839 common targets, stressrnn only right 214, kubataba only right 998, p = 3e-121.
+- simple vs kubataba: 16839 common targets, simple only right 232, kubataba only right 1601, p = 2e-251.
 
 ### ru / ruslan-stressed — SILVER
 
@@ -272,57 +263,65 @@ Source: https://huggingface.co/datasets/stilletto/ruslan-stressed (CC-BY-4.0).  
 Rows in: 22200; rows scored: 22185; targets: 176255.
 ё is left unmarked by the set's convention, so words stressed on ё are not targets.
 Dropped while loading: monosyllabic token (targets): 63147; no usable target (rows): 15; token carries 2+ acutes (targets): 639.
-Not run: kubataba, about 2.2 s per row on this set (60 sampled rows), about 14 hours for the set; not run
 Labels agree with the RUAccent accent dictionary, unambiguous entries on 90.8% of 29767 targets the dictionary covers.
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| ruaccent | SILVER | 176255 | 0 | 0.965 | 0.965–0.966 | 0.928 (10255) | 43.6 | 1.4 |
-| ruaccent-int8 | SILVER | 176255 | 0 | 0.965 | 0.964–0.966 | 0.929 (10255) | 24.2 | 1.0 |
-| ruaccent-big-poetry | SILVER | 176255 | 0 | 0.964 | 0.963–0.965 | 0.908 (10255) | 59.2 | 2.3 |
-| stressrnn | SILVER | 176255 | 0 | 0.917 | 0.916–0.919 | 0.807 (10255) | 0.6 | 0.1 |
-| silero | SILVER | 176255 | 0 | 0.974 | 0.973–0.975 | 0.914 (10255) | 1.2 | 0.2 |
-| ruaccent-silero | SILVER | 176255 | 0 | 0.978 | 0.977–0.979 | 0.930 (10255) | 62.4 | 1.7 |
-| ruaccent-silero-int8 | SILVER | 176255 | 0 | 0.978 | 0.977–0.979 | 0.930 (10255) | 39.9 | 1.4 |
-| simple | SILVER | 176255 | 0 | 0.902 | 0.900–0.903 | 0.000 (10255) | 0.1 | 9.4 |
+| ruaccent | SILVER | 176255 | 0 | 0.965 | 0.965–0.966 | 0.928 (10255) | 52.5 | 1.2 |
+| ruaccent-int8 | SILVER | 176255 | 0 | 0.965 | 0.964–0.966 | 0.929 (10255) | 15.4 | 1.0 |
+| ruaccent-big-poetry | SILVER | 176255 | 0 | 0.964 | 0.963–0.965 | 0.908 (10255) | 73.5 | 2.2 |
+| ruaccent-silero | SILVER | 176255 | 0 | 0.978 | 0.977–0.979 | 0.930 (10255) | 35.9 | 1.4 |
+| ruaccent-silero-int8 | SILVER | 176255 | 0 | 0.978 | 0.977–0.979 | 0.930 (10255) | 15.2 | 0.9 |
+| silero | SILVER | 176255 | 0 | 0.975 | 0.974–0.976 | 0.914 (10255) | 0.9 | 0.2 |
+| stressrnn | SILVER | 176255 | 0 | 0.917 | 0.916–0.919 | 0.807 (10255) | 0.7 | 2.1 |
+| simple | SILVER | 176255 | 0 | 0.903 | 0.901–0.904 | 0.000 (10255) | 0.1 | 8.8 |
+| kubataba | SILVER | 176255 | 0 | 0.926 | 0.925–0.927 | 0.846 (10255) | 925.0 | 8.0 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
 - ruaccent vs ruaccent-int8: 176255 common targets, ruaccent only right 161, ruaccent-int8 only right 117, p = 0.010.
 - ruaccent vs ruaccent-big-poetry: 176255 common targets, ruaccent only right 528, ruaccent-big-poetry only right 327, p = 6e-12.
-- ruaccent vs stressrnn: 176255 common targets, ruaccent only right 11244, stressrnn only right 2743, p < 1e-300.
-- ruaccent vs silero: 176255 common targets, ruaccent only right 1756, silero only right 3245, p = 9e-100.
 - ruaccent vs ruaccent-silero: 176255 common targets, ruaccent only right 0, ruaccent-silero only right 2207, p < 1e-300.
 - ruaccent vs ruaccent-silero-int8: 176255 common targets, ruaccent only right 52, ruaccent-silero-int8 only right 2266, p < 1e-300.
-- ruaccent vs simple: 176255 common targets, ruaccent only right 13295, simple only right 2026, p < 1e-300.
+- ruaccent vs silero: 176255 common targets, ruaccent only right 1528, silero only right 3245, p = 3e-139.
+- ruaccent vs stressrnn: 176255 common targets, ruaccent only right 11244, stressrnn only right 2743, p < 1e-300.
+- ruaccent vs simple: 176255 common targets, ruaccent only right 13067, simple only right 2026, p < 1e-300.
+- ruaccent vs kubataba: 176255 common targets, ruaccent only right 10773, kubataba only right 3790, p < 1e-300.
 - ruaccent-int8 vs ruaccent-big-poetry: 176255 common targets, ruaccent-int8 only right 579, ruaccent-big-poetry only right 422, p = 8e-07.
-- ruaccent-int8 vs stressrnn: 176255 common targets, ruaccent-int8 only right 11235, stressrnn only right 2778, p < 1e-300.
-- ruaccent-int8 vs silero: 176255 common targets, ruaccent-int8 only right 1749, silero only right 3282, p = 4e-105.
 - ruaccent-int8 vs ruaccent-silero: 176255 common targets, ruaccent-int8 only right 59, ruaccent-silero only right 2310, p < 1e-300.
 - ruaccent-int8 vs ruaccent-silero-int8: 176255 common targets, ruaccent-int8 only right 0, ruaccent-silero-int8 only right 2258, p < 1e-300.
-- ruaccent-int8 vs simple: 176255 common targets, ruaccent-int8 only right 13296, simple only right 2071, p < 1e-300.
-- ruaccent-big-poetry vs stressrnn: 176255 common targets, ruaccent-big-poetry only right 11191, stressrnn only right 2891, p < 1e-300.
-- ruaccent-big-poetry vs silero: 176255 common targets, ruaccent-big-poetry only right 1753, silero only right 3443, p = 1e-123.
+- ruaccent-int8 vs silero: 176255 common targets, ruaccent-int8 only right 1521, silero only right 3282, p = 1e-145.
+- ruaccent-int8 vs stressrnn: 176255 common targets, ruaccent-int8 only right 11235, stressrnn only right 2778, p < 1e-300.
+- ruaccent-int8 vs simple: 176255 common targets, ruaccent-int8 only right 13068, simple only right 2071, p < 1e-300.
+- ruaccent-int8 vs kubataba: 176255 common targets, ruaccent-int8 only right 10754, kubataba only right 3815, p < 1e-300.
 - ruaccent-big-poetry vs ruaccent-silero: 176255 common targets, ruaccent-big-poetry only right 327, ruaccent-silero only right 2735, p < 1e-300.
 - ruaccent-big-poetry vs ruaccent-silero-int8: 176255 common targets, ruaccent-big-poetry only right 313, ruaccent-silero-int8 only right 2728, p < 1e-300.
-- ruaccent-big-poetry vs simple: 176255 common targets, ruaccent-big-poetry only right 13094, simple only right 2026, p < 1e-300.
-- stressrnn vs silero: 176255 common targets, stressrnn only right 1618, silero only right 11608, p < 1e-300.
-- stressrnn vs ruaccent-silero: 176255 common targets, stressrnn only right 1372, ruaccent-silero only right 12080, p < 1e-300.
-- stressrnn vs ruaccent-silero-int8: 176255 common targets, stressrnn only right 1360, ruaccent-silero-int8 only right 12075, p < 1e-300.
-- stressrnn vs simple: 176255 common targets, stressrnn only right 11347, simple only right 8579, p = 8e-86.
-- silero vs ruaccent-silero: 176255 common targets, silero only right 1151, ruaccent-silero only right 1869, p = 3e-39.
-- silero vs ruaccent-silero-int8: 176255 common targets, silero only right 1138, ruaccent-silero-int8 only right 1863, p = 3e-40.
-- silero vs simple: 176255 common targets, silero only right 13309, simple only right 551, p < 1e-300.
+- ruaccent-big-poetry vs silero: 176255 common targets, ruaccent-big-poetry only right 1525, silero only right 3443, p = 4e-167.
+- ruaccent-big-poetry vs stressrnn: 176255 common targets, ruaccent-big-poetry only right 11191, stressrnn only right 2891, p < 1e-300.
+- ruaccent-big-poetry vs simple: 176255 common targets, ruaccent-big-poetry only right 12866, simple only right 2026, p < 1e-300.
+- ruaccent-big-poetry vs kubataba: 176255 common targets, ruaccent-big-poetry only right 10681, kubataba only right 3899, p < 1e-300.
 - ruaccent-silero vs ruaccent-silero-int8: 176255 common targets, ruaccent-silero only right 52, ruaccent-silero-int8 only right 59, p = 0.569.
-- ruaccent-silero vs simple: 176255 common targets, ruaccent-silero only right 13563, simple only right 87, p < 1e-300.
-- ruaccent-silero-int8 vs simple: 176255 common targets, ruaccent-silero-int8 only right 13570, simple only right 87, p < 1e-300.
+- ruaccent-silero vs silero: 176255 common targets, ruaccent-silero only right 1641, silero only right 1151, p = 2e-20.
+- ruaccent-silero vs stressrnn: 176255 common targets, ruaccent-silero only right 12080, stressrnn only right 1372, p < 1e-300.
+- ruaccent-silero vs simple: 176255 common targets, ruaccent-silero only right 13335, simple only right 87, p < 1e-300.
+- ruaccent-silero vs kubataba: 176255 common targets, ruaccent-silero only right 10874, kubataba only right 1684, p < 1e-300.
+- ruaccent-silero-int8 vs silero: 176255 common targets, ruaccent-silero-int8 only right 1635, silero only right 1138, p = 4e-21.
+- ruaccent-silero-int8 vs stressrnn: 176255 common targets, ruaccent-silero-int8 only right 12075, stressrnn only right 1360, p < 1e-300.
+- ruaccent-silero-int8 vs simple: 176255 common targets, ruaccent-silero-int8 only right 13342, simple only right 87, p < 1e-300.
+- ruaccent-silero-int8 vs kubataba: 176255 common targets, ruaccent-silero-int8 only right 10862, kubataba only right 1665, p < 1e-300.
+- silero vs stressrnn: 176255 common targets, silero only right 11836, stressrnn only right 1618, p < 1e-300.
+- silero vs simple: 176255 common targets, silero only right 13309, simple only right 551, p < 1e-300.
+- silero vs kubataba: 176255 common targets, silero only right 10675, kubataba only right 1975, p < 1e-300.
+- stressrnn vs simple: 176255 common targets, stressrnn only right 11347, simple only right 8807, p = 1e-71.
+- stressrnn vs kubataba: 176255 common targets, stressrnn only right 7069, kubataba only right 8587, p = 7e-34.
+- simple vs kubataba: 176255 common targets, simple only right 8281, kubataba only right 12339, p = 1e-176.
 
 ## uk
 
 Leader on each GOLD set, against the runner-up:
 
-- russtress: silero 0.843 vs uk-accentor 0.795, McNemar p = 7e-63.
-- wiktionary: silero 0.905 vs uk-accentor 0.860, McNemar p = 1e-42.
+- russtress: silero 0.844 vs uk-accentor 0.795, McNemar p = 2e-63.
+- wiktionary: silero 0.905 vs uk-accentor 0.860, McNemar p = 1e-43.
 
 ### uk / russtress — GOLD
 
@@ -333,35 +332,35 @@ Labels agree with the stressonnx simple-uk vocabulary (English Wiktionary headwo
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 12252 | 0 | 0.843 | 0.837–0.850 | — | 0.2 | 0.2 |
-| simple | GOLD | 12252 | 0 | 0.534 | 0.526–0.543 | — | 0.0 | 0.1 |
-| uk-accentor | GOLD | 12252 | 0 | 0.795 | 0.788–0.802 | — | 24.0 | 0.2 |
+| silero | GOLD | 12252 | 0 | 0.844 | 0.837–0.850 | — | 0.1 | 0.2 |
+| uk-accentor | GOLD | 12252 | 0 | 0.795 | 0.788–0.802 | — | 25.4 | 0.1 |
+| simple | GOLD | 12252 | 0 | 0.534 | 0.526–0.543 | — | 0.0 | 1.1 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- silero vs simple: 12252 common targets, silero only right 4139, simple only right 353, p < 1e-300.
-- silero vs uk-accentor: 12252 common targets, silero only right 943, uk-accentor only right 351, p = 7e-63.
-- simple vs uk-accentor: 12252 common targets, simple only right 610, uk-accentor only right 3804, p < 1e-300.
+- silero vs uk-accentor: 12252 common targets, silero only right 943, uk-accentor only right 349, p = 2e-63.
+- silero vs simple: 12252 common targets, silero only right 4140, simple only right 353, p < 1e-300.
+- uk-accentor vs simple: 12252 common targets, uk-accentor only right 3803, simple only right 610, p < 1e-300.
 
 ### uk / wiktionary — GOLD
 
 Source: https://kaikki.org/dictionary/Ukrainian/ (CC-BY-SA).  Scored: marked polysyllabic words.
-Rows in: 5610; rows scored: 4374; targets: 10801.
+Rows in: 5610; rows scored: 4373; targets: 10800.
 The simple-uk vocabulary is built from the same Wiktionary, so the simple score on this set is partly self-referential.
-Dropped while loading: Latin letters: transliteration or gloss (rows): 176; acute not on a vowel (targets): 4; example of an affix entry (rows): 1051; monosyllabic token (targets): 26; no usable target (rows): 9; token carries 2+ acutes (targets): 106.
+Dropped while loading: Latin letters: transliteration or gloss (rows): 176; acute not on a vowel (targets): 10; example of an affix entry (rows): 1051; monosyllabic token (targets): 29; no usable target (rows): 10; token carries 2+ acutes (targets): 107.
 Labels agree with the stressonnx simple-uk vocabulary (English Wiktionary headwords) on 96.2% of 8145 targets the dictionary covers (same source as the set, so not independent).
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 10801 | 0 | 0.905 | 0.899–0.910 | — | 0.2 | 0.2 |
-| simple | GOLD | 10801 | 0 | 0.726 | 0.716–0.735 | — | 0.0 | 0.1 |
-| uk-accentor | GOLD | 10801 | 0 | 0.860 | 0.854–0.868 | — | 37.7 | 0.2 |
+| silero | GOLD | 10800 | 0 | 0.905 | 0.899–0.911 | — | 0.2 | 0.2 |
+| uk-accentor | GOLD | 10800 | 0 | 0.860 | 0.853–0.868 | — | 41.4 | 0.2 |
+| simple | GOLD | 10800 | 0 | 0.726 | 0.717–0.735 | — | 0.0 | 0.1 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- silero vs simple: 10801 common targets, silero only right 2531, simple only right 600, p = 3e-280.
-- silero vs uk-accentor: 10801 common targets, silero only right 858, uk-accentor only right 381, p = 1e-42.
-- simple vs uk-accentor: 10801 common targets, simple only right 920, uk-accentor only right 2374, p = 3e-146.
+- silero vs uk-accentor: 10800 common targets, silero only right 858, uk-accentor only right 377, p = 1e-43.
+- silero vs simple: 10800 common targets, silero only right 2532, simple only right 600, p = 2e-280.
+- uk-accentor vs simple: 10800 common targets, uk-accentor only right 2371, simple only right 920, p = 8e-146.
 
 ### uk / uk-tts-stressed — SILVER
 
@@ -373,15 +372,15 @@ Labels agree with the stressonnx simple-uk vocabulary (English Wiktionary headwo
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | SILVER | 6322 | 0 | 0.904 | 0.898–0.912 | — | 0.5 | 0.3 |
+| silero | SILVER | 6322 | 0 | 0.904 | 0.898–0.912 | — | 0.3 | 0.2 |
+| uk-accentor | SILVER | 6322 | 0 | 0.874 | 0.865–0.882 | — | 117.3 | 0.1 |
 | simple | SILVER | 6322 | 0 | 0.587 | 0.574–0.600 | — | 0.1 | 0.1 |
-| uk-accentor | SILVER | 6322 | 0 | 0.874 | 0.865–0.882 | — | 102.1 | 0.2 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- silero vs simple: 6322 common targets, silero only right 2193, simple only right 187, p < 1e-300.
-- silero vs uk-accentor: 6322 common targets, silero only right 491, uk-accentor only right 297, p = 5e-12.
-- simple vs uk-accentor: 6322 common targets, simple only right 221, uk-accentor only right 2033, p < 1e-300.
+- silero vs uk-accentor: 6322 common targets, silero only right 492, uk-accentor only right 297, p = 4e-12.
+- silero vs simple: 6322 common targets, silero only right 2194, simple only right 187, p < 1e-300.
+- uk-accentor vs simple: 6322 common targets, uk-accentor only right 2033, simple only right 221, p < 1e-300.
 
 ## be
 
@@ -389,7 +388,7 @@ Leader on each GOLD set, against the runner-up:
 
 - homographs-10x10: silero 0.543 vs simple 0.000, McNemar p = 4e-245.
 - russtress: silero 0.924 vs simple 0.867, McNemar p = 2e-43.
-- wiktionary: silero 0.969 vs simple 0.881, McNemar p = 5e-307.
+- wiktionary: silero 0.969 vs simple 0.882, McNemar p = 2e-306.
 - zascienak: silero 0.977 vs simple 0.853, McNemar p < 1e-300.
 
 ### be / homographs-10x10 — GOLD
@@ -400,8 +399,8 @@ Dropped while loading: homograph only inside a hyphenated compound (rows): 5.
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 1496 | 0 | 0.543 | 0.518–0.570 | — | 0.6 | 0.2 |
-| simple | GOLD | 1496 | 0 | 0.000 | 0.000–0.000 | — | 0.1 | 5.5 |
+| silero | GOLD | 1496 | 0 | 0.543 | 0.518–0.570 | — | 8.4 | 0.8 |
+| simple | GOLD | 1496 | 0 | 0.000 | 0.000–0.000 | — | 0.5 | 74.6 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
@@ -416,8 +415,8 @@ Labels agree with the stressonnx simple-be vocabulary (GrammarDB, plus English W
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 2902 | 0 | 0.924 | 0.914–0.933 | — | 0.2 | 0.2 |
-| simple | GOLD | 2902 | 0 | 0.867 | 0.854–0.878 | — | 0.0 | 5.5 |
+| silero | GOLD | 2902 | 0 | 0.924 | 0.914–0.933 | — | 1.0 | 10.9 |
+| simple | GOLD | 2902 | 0 | 0.867 | 0.854–0.878 | — | 0.2 | 73.9 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
@@ -426,18 +425,18 @@ McNemar (exact, two-sided) on targets both models scored:
 ### be / wiktionary — GOLD
 
 Source: https://kaikki.org/dictionary/Belarusian/ (CC-BY-SA).  Scored: marked polysyllabic words.
-Rows in: 4717; rows scored: 4618; targets: 12390.
-Dropped while loading: Latin letters: transliteration or gloss (rows): 19; acute not on a vowel (targets): 8; example of an affix entry (rows): 74; monosyllabic token (targets): 102; no usable target (rows): 6; token carries 2+ acutes (targets): 28.
+Rows in: 4717; rows scored: 4617; targets: 12386.
+Dropped while loading: Latin letters: transliteration or gloss (rows): 19; acute not on a vowel (targets): 10; example of an affix entry (rows): 74; monosyllabic token (targets): 110; no usable target (rows): 7; token carries 2+ acutes (targets): 33.
 Labels agree with the stressonnx simple-be vocabulary (GrammarDB, plus English Wiktionary entries for spellings outside it) on 96.1% of 11067 targets the dictionary covers (same source as the set, so not independent).
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 12390 | 0 | 0.969 | 0.965–0.973 | — | 0.3 | 0.2 |
-| simple | GOLD | 12390 | 0 | 0.881 | 0.875–0.888 | — | 0.0 | 5.5 |
+| silero | GOLD | 12386 | 0 | 0.969 | 0.966–0.973 | — | 3.0 | 2.2 |
+| simple | GOLD | 12386 | 0 | 0.882 | 0.875–0.889 | — | 0.2 | 61.0 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
-- silero vs simple: 12390 common targets, silero only right 1099, simple only right 12, p = 5e-307.
+- silero vs simple: 12386 common targets, silero only right 1097, simple only right 12, p = 2e-306.
 
 ### be / zascienak — GOLD
 
@@ -448,8 +447,8 @@ Labels agree with the stressonnx simple-be vocabulary (GrammarDB, plus English W
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | GOLD | 22965 | 0 | 0.977 | 0.975–0.979 | — | 1.0 | 0.2 |
-| simple | GOLD | 22965 | 0 | 0.853 | 0.848–0.857 | — | 0.2 | 5.5 |
+| silero | GOLD | 22965 | 0 | 0.977 | 0.975–0.979 | — | 9.0 | 0.9 |
+| simple | GOLD | 22965 | 0 | 0.853 | 0.848–0.857 | — | 1.3 | 60.9 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
@@ -465,8 +464,8 @@ Every target is a homograph, so a one-stress dictionary disagrees by design; thi
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| silero | SILVER | 2877 | 0 | 0.829 | 0.815–0.843 | — | 0.4 | 0.2 |
-| simple | SILVER | 2877 | 0 | 0.000 | 0.000–0.000 | — | 0.1 | 5.7 |
+| silero | SILVER | 2877 | 0 | 0.829 | 0.815–0.843 | — | 2.4 | 1.0 |
+| simple | SILVER | 2877 | 0 | 0.000 | 0.000–0.000 | — | 0.4 | 78.2 |
 
 McNemar (exact, two-sided) on targets both models scored:
 
@@ -483,7 +482,7 @@ Labels agree with the stressonnx simple-hy vocabulary (silero_stress export) on 
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| simple | GOLD | 46 | 0 | 0.935 | 0.848–1.000 | — | 0.0 | 0.1 |
+| simple | GOLD | 46 | 0 | 0.935 | 0.848–1.000 | — | 0.4 | 4.1 |
 
 ## bg
 
@@ -496,7 +495,7 @@ Labels agree with the stressonnx simple-bg vocabulary (silero_stress export) on 
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| simple | GOLD | 292 | 0 | 0.764 | 0.716–0.808 | — | 0.0 | 0.1 |
+| simple | GOLD | 292 | 0 | 0.764 | 0.716–0.808 | — | 0.1 | 2.1 |
 
 ## sl
 
@@ -510,7 +509,7 @@ Labels agree with the stressonnx simple-sl vocabulary (English Wiktionary tonal-
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| simple | GOLD | 76580 | 0 | 0.038 | 0.036–0.039 | — | 0.0 | 0.1 |
+| simple | GOLD | 76580 | 0 | 0.038 | 0.036–0.039 | — | 0.1 | 1.6 |
 
 ## mk
 
@@ -524,7 +523,7 @@ Labels agree with the stressonnx simple-mk vocabulary (English Wiktionary headwo
 
 | model | tier | targets | dropped | accuracy | 95% CI | homograph acc (n) | ms/row | cold load (s) |
 |-------|------|---------|---------|----------|--------|-------------------|--------|---------------|
-| simple | GOLD | 947 | 0 | 0.347 | 0.318–0.379 | — | 0.1 | 0.0 |
+| simple | GOLD | 947 | 0 | 0.347 | 0.318–0.379 | — | 0.5 | 2.8 |
 
 ## Languages without independent gold
 

@@ -66,11 +66,11 @@
   "source": "https://kaikki.org/dictionary/Belarusian/",
   "license": "CC-BY-SA",
   "homographs_only": false,
-  "targets": 12390,
-  "correct": 12006,
-  "accuracy": 0.969,
+  "targets": 12386,
+  "correct": 12004,
+  "accuracy": 0.9692,
   "ci95": [
-   0.9652,
+   0.9657,
    0.9726
   ]
  },
@@ -81,12 +81,12 @@
   "source": "https://kaikki.org/dictionary/Belarusian/",
   "license": "CC-BY-SA",
   "homographs_only": false,
-  "targets": 12390,
+  "targets": 12386,
   "correct": 10919,
-  "accuracy": 0.8813,
+  "accuracy": 0.8816,
   "ci95": [
-   0.8748,
-   0.888
+   0.8751,
+   0.8886
   ]
  },
  {
@@ -187,11 +187,11 @@
   "license": "none stated",
   "homographs_only": false,
   "targets": 11124,
-  "correct": 10536,
-  "accuracy": 0.9471,
+  "correct": 10537,
+  "accuracy": 0.9472,
   "ci95": [
-   0.9429,
-   0.9511
+   0.943,
+   0.9513
   ]
  },
  {
@@ -202,11 +202,11 @@
   "license": "none stated",
   "homographs_only": false,
   "targets": 11124,
-  "correct": 10478,
-  "accuracy": 0.9419,
+  "correct": 10479,
+  "accuracy": 0.942,
   "ci95": [
-   0.9375,
-   0.9461
+   0.9376,
+   0.9462
   ]
  },
  {
@@ -217,11 +217,11 @@
   "license": "none stated",
   "homographs_only": false,
   "targets": 11124,
-  "correct": 10527,
-  "accuracy": 0.9463,
+  "correct": 10532,
+  "accuracy": 0.9468,
   "ci95": [
-   0.942,
-   0.9505
+   0.9425,
+   0.951
   ]
  },
  {
@@ -247,11 +247,11 @@
   "license": "none stated",
   "homographs_only": false,
   "targets": 11124,
-  "correct": 10576,
-  "accuracy": 0.9507,
+  "correct": 10579,
+  "accuracy": 0.951,
   "ci95": [
-   0.9468,
-   0.9547
+   0.947,
+   0.9549
   ]
  },
  {
@@ -297,21 +297,6 @@
   "ci95": [
    0.8859,
    0.8972
-  ]
- },
- {
-  "lang": "ru",
-  "set": "wiktionary",
-  "model": "kubataba",
-  "source": "https://kaikki.org/dictionary/Russian/",
-  "license": "CC-BY-SA",
-  "homographs_only": false,
-  "targets": 137221,
-  "correct": 128477,
-  "accuracy": 0.9363,
-  "ci95": [
-   0.9349,
-   0.9377
   ]
  },
  {
@@ -501,12 +486,12 @@
   "source": "https://kaikki.org/dictionary/Ukrainian/",
   "license": "CC-BY-SA",
   "homographs_only": false,
-  "targets": 10801,
+  "targets": 10800,
   "correct": 9773,
-  "accuracy": 0.9048,
+  "accuracy": 0.9049,
   "ci95": [
-   0.8987,
-   0.9104
+   0.8989,
+   0.9111
   ]
  },
  {
@@ -516,12 +501,12 @@
   "source": "https://kaikki.org/dictionary/Ukrainian/",
   "license": "CC-BY-SA",
   "homographs_only": false,
-  "targets": 10801,
+  "targets": 10800,
   "correct": 7841,
   "accuracy": 0.726,
   "ci95": [
-   0.7167,
-   0.7352
+   0.7172,
+   0.7353
   ]
  },
  {
@@ -531,11 +516,11 @@
   "source": "https://kaikki.org/dictionary/Ukrainian/",
   "license": "CC-BY-SA",
   "homographs_only": false,
-  "targets": 10801,
-  "correct": 9293,
+  "targets": 10800,
+  "correct": 9292,
   "accuracy": 0.8604,
   "ci95": [
-   0.8537,
+   0.8534,
    0.8675
   ]
  }

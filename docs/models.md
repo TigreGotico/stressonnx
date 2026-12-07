@@ -40,15 +40,15 @@ Full accuracy numbers, not just relative quality claims, live in
 | lang | model | accuracy | homograph accuracy |
 |------|-------|----------|--------------------|
 | ru | ruaccent | 0.947 | 0.833 |
-| ru | ruaccent-int8 | 0.946 | 0.825 |
+| ru | ruaccent-int8 | 0.947 | 0.829 |
 | ru | ruaccent-big-poetry | 0.942 | 0.753 |
 | ru | ruaccent-silero | 0.951 | 0.833 |
-| ru | ruaccent-silero-int8 | 0.951 | 0.825 |
+| ru | ruaccent-silero-int8 | 0.951 | 0.829 |
 | ru | silero | 0.944 | 0.753 |
 | ru | stressrnn | 0.892 | 0.767 |
 | ru | kubataba | 0.888 | 0.816 |
-| ru | simple | 0.871 | 0.000 |
-| uk | silero | 0.843 | not measured |
+| ru | simple | 0.872 | 0.000 |
+| uk | silero | 0.844 | not measured |
 | uk | uk-accentor | 0.795 | not measured |
 | uk | simple | 0.534 | not measured |
 | be | silero | 0.924 | not measured |
