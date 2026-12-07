@@ -21,7 +21,7 @@ import argparse
 import json
 import re
 
-from stressonnx import STRESS_TOKEN
+from stressonnx.notation import STRESS_TOKEN
 from stressonnx.backends.simple import SimpleStressor
 
 _IPA_JUNK = re.compile(r"[/\[\]().ˌ‿|‖]")

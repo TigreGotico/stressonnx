@@ -13,7 +13,7 @@ from stressonnx import analyze
 
 result = analyze("замок стоит на горе", "ru")
 
-print("marked text:", result.text)          # same string stress() would return
+print("marked text:", result.marked)          # same string stress() would return
 print("original:   ", result.original)      # exactly as passed in
 print()
 
@@ -35,7 +35,7 @@ print()
 # "зеленый" is conventionally typed with е even though it is pronounced with
 # ё; ruaccent restores it and analyze() reports the restoration per word.
 result = analyze("зеленый лес", "ru")
-print("marked:", result.text)
+print("marked:", result.marked)
 for w in result.words:
     print(f"  {w.text!r:12} yo_restored={w.yo_restored}")
 
