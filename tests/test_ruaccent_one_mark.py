@@ -77,6 +77,15 @@ def test_sentence_words_carry_one_mark_each(accents, text, expected):
     assert all(tok.count(STRESS_TOKEN) <= 1 for tok in out.split())
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("о", "о"),
+    ("думаю о доме", "ду́маю о до́ме"),
+    ("кот на не дом", "кот на не дом"),
+])
+def test_preposition_o_and_other_one_vowel_words(text, expected):
+    assert stress(text, "ru", model="ruaccent") == expected
+
+
 def test_dictionary_compound_keeps_its_dictionary_mark(stressor, accents):
     # the dictionary holds one mark for this compound; the character model
     # is not consulted

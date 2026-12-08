@@ -142,7 +142,7 @@ contract and the grammar sources:
 |---------|--------------------------|
 | `simple` | Always stressed. The one vowel present is marked, even under an OOV `"none"` rule (see `be`/`simple` below). |
 | `silero` | Always stressed. A word with exactly one vowel gets it marked regardless of the model's own prediction. |
-| `ruaccent` | The dictionary/neural accent path only fires for words with **more than one** vowel. A bare, dictionary-absent monosyllable is often left **unmarked**. Single-vowel entries hardcoded in the accent dictionary (for example `о` → `+о`) are still marked. |
+| `ruaccent` | The dictionary/neural accent path only fires for words with **more than one** vowel. A bare, dictionary-absent monosyllable is often left **unmarked**. Single-vowel entries hardcoded in the accent dictionary are marked, except the exact token `о`, which remains unmarked. |
 | `ruaccent-silero` | As `ruaccent`: the fill takes the `silero` mark only on a token with two or more vowels, so `на`, `он` and `дом` stay as `ruaccent` left them. A hyphenated token counts its vowels as one and keeps one mark (`что́-то`, `и́з-за`, `чуть-чу́ть`). |
 | `stressrnn` | Always stressed, prepositions and particles included (`на́`, `а́`), and so is every hyphen part (`кто́-то́`). This is upstream behaviour. |
 | `kubataba` | Never marked. The upstream model treats a single-vowel word as inherently stressed and emits no mark for it. |

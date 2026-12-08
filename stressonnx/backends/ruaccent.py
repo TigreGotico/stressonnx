@@ -558,6 +558,10 @@ class RuAccentStressor(MarkingModel):
         for i, word in enumerate(words):
             if STRESS_TOKEN in word:
                 continue
+            # The dictionary entry for the preposition can mark it when it
+            # is scored as a standalone input, though it has no stress.
+            if word.lower() == "о":
+                continue
             if (
                 word.lower() in _PO_SET_WORDS
                 and i > 1
