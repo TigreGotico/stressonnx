@@ -71,6 +71,18 @@ _ISO_15924 = {
 }
 
 
+def table() -> dict:
+    """The contents of ``stressonnx/language_table.json``, the language data for other packages.
+
+    ``languages`` maps each tag, with and without its script subtag, to its
+    ``lang`` (the tag that :func:`resolve_lang` returns) and its ISO 15924
+    ``script``.  ``vowels`` maps each script to the letters that can carry a
+    stress mark.
+    """
+    path = resources.files("stressonnx") / "language_table.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 @lru_cache(maxsize=32)
 def _lookup(supported: frozenset) -> dict:
     """Lowercased tag → tag, for each tag of *supported*."""

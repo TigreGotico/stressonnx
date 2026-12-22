@@ -1,10 +1,10 @@
 # Language files
 
 <!-- agent-hint
-covers: each key of a stressonnx/languages/<tag>.json file, the code that reads it, and one example
+covers: each key of a stressonnx/languages/<tag>.json file, the code that reads it, one example, and the language table for other packages
 source: stressonnx/langs.py, stressonnx/registry.py, stressonnx/backends/simple.py, stressonnx/pipeline.py
 generated: no
-verify: python -m pytest -q tests/test_v2_api.py tests/test_language_data.py tests/test_model_selection.py
+verify: python -m pytest -q tests/test_v2_api.py tests/test_language_data.py tests/test_model_selection.py tests/test_language_table.py
 see: adding-a-language.md
 -->
 
@@ -61,8 +61,34 @@ Every file has these keys.
 | `casing` | string | `turkic`: lowercase with the Turkic rules (`I` → `ı`, `İ` → `i`). | az-Latn |
 | `fold` | object | Letter → letter. The `simple` model reads the first letter as the second before the lookup. | kjh |
 
+## The language table for other packages
+
+`stressonnx/language_table.json` gives another package the supported languages and the vowels without an import of stressonnx. `export/build_language_table.py` writes it from the language files and from `SCRIPT_VOWELS`.
+
+- `languages`: tag → `lang`, the tag that `resolve_lang` returns, and `script`, the ISO 15924 code. Each language has one entry with its script subtag (`ru-Cyrl`) and, when its tag has no script subtag, one entry without it (`ru`).
+- `vowels`: ISO 15924 code → the letters of `SCRIPT_VOWELS` that can carry a stress mark.
+
+To resolve a BCP-47 tag as `resolve_lang` does:
+
+1. Split the tag at `-` or `_`. Write the language subtag in lowercase.
+2. If the second subtag has four letters, it is a script. Add it with a capital first letter (`uz_latn_UZ` gives `uz-Latn`). Ignore every other subtag.
+3. Look the result up in `languages`. If it is not there, stressonnx does not support the tag.
+
+`stressonnx.langs.table()` returns the contents of the file. This code reads the file and does not import the package:
+
+```python
+import json
+from importlib.util import find_spec
+from pathlib import Path
+
+path = Path(find_spec("stressonnx").origin).with_name("language_table.json")
+table = json.loads(path.read_text(encoding="utf-8"))
+print(table["languages"]["ru"])  # {'lang': 'ru', 'script': 'Cyrl'}
+```
+
 ## Rules for a change
 
+- A new language, or a change to `script` or to `SCRIPT_VOWELS`, needs a new language table: run `python export/build_language_table.py`. `tests/test_language_table.py` fails until you do.
 - A change to `accuracy` must match the russtress row of `benchmarks/results.json`, or `tests/test_model_selection.py` fails.
 - A new rule name needs a function in `OOV_RULES` with its source in the docstring.
 - A new folder in `hf` needs an upload to the model repository and a change of `HF_REPO_REVISION`. See [Add a language](adding-a-language.md).
