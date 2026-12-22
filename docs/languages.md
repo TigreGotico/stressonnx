@@ -13,7 +13,9 @@ stress information before it can pronounce text, what kind of stress system
 the language has, and exactly what stressonnx does about it. It has three
 layers: the **Why** paragraphs assume no linguistics background, the **What
 stressonnx does** paragraphs are for developers, and the citations and
-typological notes are for linguists who want to check our homework.
+typological notes are for linguists who want to check our homework. The
+[language table](supported-languages.md#languages) lists each supported tag,
+and the languages that stressonnx does not support.
 
 Quality numbers quoted below come from the committed, reproducible
 [benchmark scoreboard](../benchmarks/RESULTS.md). Rule sources are also in
@@ -265,7 +267,8 @@ enabled. Tatar is the exception: four suffix variants (-ча/-чә adverbial,
 vocabulary-evidence bar and are enabled in the `tt` rule (0.896 → 0.904).
 ### Kazakh (`kk`)
 
-**What stressonnx does.** No word gets a stress mark. The simple model has
+**What stressonnx does.** No word of two or more vowels gets a stress mark. A word with
+one vowel gets its mark on that vowel ([Output contracts](contracts.md#words-with-one-vowel)). The simple model has
 no vocabulary for kk and the rule is `none`. The silero_stress vocabulary
 marks the final vowel of 0.99 of its words, which is the Turkic default that
 the primary source rejects, so stressonnx does not use it. The acoustic study of McCollum & Chen 2021 (JIPA) found "no
@@ -428,7 +431,8 @@ published provenance, so that number is not an accuracy.
 
 ### Kalmyk (`xal`)
 
-**What stressonnx does.** No word gets a stress mark. The simple model has
+**What stressonnx does.** No word of two or more vowels gets a stress mark. A word with
+one vowel gets its mark on that vowel ([Output contracts](contracts.md#words-with-one-vowel)). The simple model has
 no vocabulary for xal and the rule is `none`. Санжеев 1940 (Грамматика
 калмыцкого языка) states that Kalmyk has no stress of the kind Russian has.
 The silero_stress vocabulary marks the final vowel of almost every word, so

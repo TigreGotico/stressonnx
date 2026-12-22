@@ -10,10 +10,7 @@ see: languages.md
 
 This page gives the download size of each model for each language. Use it to plan disk space and the first call on a device with no cache.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/download-sizes-dark.svg">
-  <img alt="Download size by language and model: ru ruaccent 500.6 MB is the largest; lv simple 0.5 kB is the smallest file." src="img/download-sizes.svg">
-</picture>
+![Download size by language and model: ru ruaccent 500.6 MB is the largest; lv simple 0.5 kB is the smallest file.](img/download-sizes.png)
 
 `img/plot_download_sizes.py` makes this figure from `stressonnx/model_sizes.json`.
 
@@ -21,7 +18,7 @@ This page gives the download size of each model for each language. Use it to pla
 
 The size of a pair is the total of the files that the backend downloads for that language, at the pinned model revision (`HF_REPO_REVISION`).
 
-Units: 1 MB is 10⁶ bytes and 1 kB is 10³ bytes. "No file" means that the language has no vocabulary file: the `simple` model of that language uses only its rule.
+Units: 1 MB is 10⁶ bytes and 1 kB is 10³ bytes. "No file" means that the language has no vocabulary file: the `simple` model of that language uses only its rule. The [language table](supported-languages.md#languages) names the languages that stressonnx does not support.
 
 | Language | `simple` | `silero` | `ruaccent` |
 | :--- | ---: | ---: | ---: |
