@@ -18,8 +18,8 @@ from collections import Counter
 from gold._cache import cached
 from scoring import marked_sentence_row
 
-RUSLAN_URL = ("https://huggingface.co/datasets/stilletto/ruslan-stressed/resolve/"
-              "ba6686afc84ec0518271ddddc7dca2ceca4d176d/metadata.csv")
+RUSLAN_REVISION = "ba6686afc84ec0518271ddddc7dca2ceca4d176d"
+RUSLAN_URL = f"https://huggingface.co/datasets/stilletto/ruslan-stressed/resolve/{RUSLAN_REVISION}/metadata.csv"
 UK_TTS_URL = "https://huggingface.co/datasets/dmytro-m/uk-tts-stressed-{speaker}/resolve/{rev}/{split}.jsonl"
 #: speaker → pinned dataset revision
 UK_TTS_SPEAKERS = {
@@ -32,7 +32,7 @@ UK_TTS_SPLITS = ("test", "validation")
 
 
 def load_ruslan():
-    path = cached(RUSLAN_URL, "ruslan_stressed/metadata.csv")
+    path = cached(RUSLAN_URL, f"ruslan_stressed/{RUSLAN_REVISION}/metadata.csv")
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     rows = []
     drops = Counter()
@@ -51,7 +51,7 @@ def load_uk_tts():
     for speaker, rev in UK_TTS_SPEAKERS.items():
         for split in UK_TTS_SPLITS:
             path = cached(UK_TTS_URL.format(speaker=speaker, rev=rev, split=split),
-                          f"uk_tts_stressed/{speaker}_{split}.jsonl")
+                          f"uk_tts_stressed/{rev}/{speaker}_{split}.jsonl")
             for line in path.read_text(encoding="utf-8").splitlines():
                 if not line.strip():
                     continue

@@ -172,11 +172,11 @@ def test_write_report_keeps_foreign_sections(tmp_path):
     assert out.read_text(encoding="utf-8") == first.replace("# new board", "# newer board")
 
 
-def _toy_set():
+def _toy_set(revision="r1"):
     from gold import GOLD, EvalSet
     rows = [Row("a", "мука", (Target(0, 1),)), Row("b", "замок", (Target(0, 0),))]
     return EvalSet("toy", "ru", GOLD, "none", "test", "every word",
-                   lambda: (rows, len(rows), Counter()))
+                   lambda: (rows, len(rows), Counter()), lambda: revision)
 
 
 def _factory(outputs: dict):
@@ -200,6 +200,14 @@ def test_targets_run_merges_the_stored_models(tmp_path):
     assert set(result["models"]["m1"]["ci95"]) == {1.0}
     with gzip.open(tmp_path / "ru__toy.rows.json.gz", "rt", encoding="utf-8") as fh:
         assert set(json.load(fh)) == {"m1", "m2", "m3"}
+
+
+def test_stored_models_of_another_revision_are_not_merged(tmp_path):
+    from run import run_set
+    model = {"m1": _factory({"мука": "мука́", "замок": "за́мок"})}
+    run_set(_toy_set("r1"), model, set(), ("d", dict, ()), tmp_path, 2, {})
+    with pytest.raises(SystemExit, match="revision r1, this run uses r2"):
+        run_set(_toy_set("r2"), {}, set(), ("d", dict, ()), tmp_path, 2, {}, merge_into=("m1",))
 
 
 def test_skipped_model_is_named_in_the_report():
@@ -257,7 +265,6 @@ def test_bulgarian_run_scores_the_hard_sign_as_a_vowel(tmp_path):
     assert result["models"]["fixed"]["correct"] == 1
 
 
-@pytest.mark.xfail(strict=True, reason="TigreGotico/stressonnx#228")
 def test_summary_file_records_the_dataset_revision(tmp_path):
     from gold import rbe_bulgarian, sets_for
     from run import run_set

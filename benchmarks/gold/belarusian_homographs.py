@@ -28,7 +28,7 @@ def _plus_to_acute(text: str) -> str:
 
 
 def _lines(name: str) -> list:
-    path = cached(BASE + name, f"belarusian_homographs/{name}")
+    path = cached(BASE + name, f"belarusian_homographs/{REVISION}/{name}")
     return [ln.strip() for ln in path.read_text(encoding="utf-8").splitlines()]
 
 

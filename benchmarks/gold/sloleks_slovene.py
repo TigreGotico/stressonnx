@@ -48,10 +48,14 @@ def stress_ordinal(accented: str):
     return unicodedata.normalize("NFC", "".join(plain)), ordinal
 
 
+def source_zip():
+    return cached(URL, "Sloleks.3.0.zip")
+
+
 def lemmas():
     """{lemma: set of ordinals} and drop counts over the MANUAL entries."""
     out, drops, n_in = {}, Counter(), 0
-    with zipfile.ZipFile(cached(URL, "Sloleks.3.0.zip")) as zf:
+    with zipfile.ZipFile(source_zip()) as zf:
         for name in sorted(n for n in zf.namelist() if n.endswith(".xml")):
             with zf.open(name) as fh:
                 for _, el in iterparse(fh):

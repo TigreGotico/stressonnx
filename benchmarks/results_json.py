@@ -3,7 +3,8 @@
     python benchmarks/results_json.py --raw-dir DIR [--out benchmarks/results.json]
 
 SILVER sets are left out: they measure agreement with a machine labeller, not
-accuracy.  One record per (language, set, model), sorted.
+accuracy.  One record per (language, set, model), sorted.  ``revision`` is null
+for a summary that records none.
 """
 import argparse
 import json
@@ -19,7 +20,7 @@ def records(raw_dir: Path) -> list:
         for model, r in s["models"].items():
             out.append({
                 "lang": s["lang"], "set": s["set"], "model": model,
-                "source": s["source"], "license": s["license"],
+                "source": s["source"], "revision": s.get("revision"), "license": s["license"],
                 "homographs_only": s["homographs_only"],
                 "targets": r["n"], "correct": r["correct"],
                 "accuracy": round(r["accuracy"], 4),

@@ -15,6 +15,7 @@ Wiktionary, so ``uk``/``simple`` on this set is partly self-referential.
 import json
 import re
 from collections import Counter
+from pathlib import Path
 
 from gold._cache import CACHE, stream_lines
 from scoring import STRESS, marked_sentence_row
@@ -27,8 +28,12 @@ MIN_SENTENCES = 500
 _LATIN = re.compile(r"[A-Za-z]")
 
 
+def examples_file(lang: str) -> Path:
+    return CACHE / "wiktionary" / f"{lang}_examples.json"
+
+
 def _examples(lang: str) -> list:
-    path = CACHE / "wiktionary" / f"{lang}_examples.json"
+    path = examples_file(lang)
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
     name = NAMES[lang]
