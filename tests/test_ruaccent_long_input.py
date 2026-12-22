@@ -5,7 +5,6 @@ from stressing the short sentences on their own.
 """
 import sys
 import types
-import pytest
 
 from stressonnx import stress
 
@@ -78,16 +77,6 @@ def test_output_does_not_depend_on_razdel(monkeypatch):
     monkeypatch.setitem(sys.modules, "razdel.substring", substring)
     assert stress(text, "ru", model="ruaccent") == expected
 
-import re, pathlib
-longest = []
-for p in pathlib.Path(".").rglob("*"):
-    if p.suffix in {".py", ".txt", ".json", ".tsv", ".csv"} and ".venv" not in p.parts:
-        try:
-            t = p.read_text(encoding="utf-8")
-        except Exception:
-            continue
-        longest += [(len(w), p.name, w[:40]) for w in re.findall(r"[\w\u0301]+", t) if len(w) >= 40]
-print(sorted(longest, reverse=True)[:10])
 
 def test_put_accent_leaves_overlong_word_alone():
     from stressonnx.backends import ruaccent
@@ -95,6 +84,7 @@ def test_put_accent_leaves_overlong_word_alone():
     stressor._ensure_loaded()
     word = "а" * 59
     assert stressor._put_accent(word) == word
+
 
 def test_put_accent_runs_on_the_longest_word_the_model_takes():
     from stressonnx.backends import ruaccent
