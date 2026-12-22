@@ -292,10 +292,10 @@ Measured on a laptop with two onnxruntime threads per session:
 | ruaccent ms/row, Wiktionary sentences | 84 | 23 |
 | ruaccent-silero ms/row, russtress | 10.8 | 12.3 |
 | ruaccent-silero ms/row, Wiktionary sentences | 32.7 | 16.2 |
-| ruaccent accuracy, russtress (11124 targets) | 0.9471 | 0.9463 |
-| ruaccent homograph accuracy, russtress (724) | 0.833 | 0.825 |
+| ruaccent accuracy, russtress (11124 targets) | 0.9472 | 0.9468 |
+| ruaccent homograph accuracy, russtress (724) | 0.833 | 0.829 |
 | ruaccent accuracy, Wiktionary (137221 targets) | 0.9762 | 0.9760 |
-| ruaccent-silero accuracy, russtress | 0.9513 | 0.9507 |
+| ruaccent-silero accuracy, russtress | 0.9513 | 0.9510 |
 | ruaccent-silero accuracy, Wiktionary | 0.9900 | 0.9900 |
 | ruaccent-silero accuracy, ruslan-stressed (SILVER, 176255) | 0.9780 | 0.9781 |
 
@@ -359,9 +359,9 @@ rises from 0.926 to 0.933: the fill marks homograph targets that `ruaccent`
 left unmarked.
 The cost is the `silero` bundle on top of `ruaccent` (48.3 MB more download,
 about 30 MB more peak memory: 763 MB against 730 MB on 300 russtress rows)
-and one `silero` pass per call (11.4 against 9.5 ms per russtress row in
-the scoreboard run). `ruaccent` itself is unchanged: `model="ruaccent"`
-gives the same output as before.
+and one `silero` pass per call (10.8 against 7.5 ms per russtress row on a
+laptop, as in the [Precision](#precision) table). `model="ruaccent"` runs no
+`silero` pass.
 
 ### The big_poetry omograph model
 
@@ -607,6 +607,10 @@ apostrophe, so the layer carries both keys: `з'ява`, `з’ява` and `зʼ
 all find their entry. A word in single typographic quotes (`‘слова’`)
 keeps the closing `’` in its key, finds no entry and stays with the model,
 as on a bundle without the layer.
+
+This table and the homograph-layer table below are the paired runs of each
+layer's build. `benchmarks/RESULTS.md` has the scores of the shipped bundle,
+which can differ in the third digit.
 
 On the five Belarusian evaluation sets of `benchmarks/run.py` (ser9, two
 onnxruntime threads, the harness's bootstrap over rows and exact McNemar on
@@ -1130,7 +1134,7 @@ mark at all.
 | **Yo-homograph (все/всё) disambiguation** | Yes | ru only | N/A | No |
 | **ONNX inference** | 4 models | 1 model (2 for ru) | None | 2 graphs, autoregressive |
 | **Download size** | 500.6 MB | 48.3 MB (ru), 9.5 MB (uk), 7.5 MB (be) | 10.1 MB (ru), 6.0 MB (be), 194.2 kB (uk) or less for the other languages | not measured |
-| **Cold-start latency** | High (4 sessions) | Low | Near-zero (ru about 15 s, 3.2M entries) | Low |
+| **Cold-start latency** | High (4 sessions) | Low | Near-zero (ru about 10 s, 3.2M entries) | Low |
 | **Per-sentence latency** | ~50-200 ms | ~2-10 ms | <1 ms | ~150 ms per 13-character window |
 | **Runtime deps** | onnxruntime, tokenizers | onnxruntime, numpy | numpy only | onnxruntime, numpy |
 | **OOV handling** | nn_accent (char-level) | n-gram generalisation | positional rule | char-level generation |
