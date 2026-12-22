@@ -106,11 +106,13 @@
   },
   "mk": {
    "lang": "mk",
-   "script": "Cyrl"
+   "script": "Cyrl",
+   "syllabic": "р"
   },
   "mk-Cyrl": {
    "lang": "mk",
-   "script": "Cyrl"
+   "script": "Cyrl",
+   "syllabic": "р"
   },
   "myv": {
    "lang": "myv",

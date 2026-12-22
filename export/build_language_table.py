@@ -19,7 +19,10 @@ def build() -> dict:
     languages = {}
     for tag, spec in load_languages().items():
         script = iso[spec["script"]]
-        languages[tag] = languages[f"{tag.split('-')[0]}-{script}"] = {"lang": tag, "script": script}
+        row = {"lang": tag, "script": script}
+        if "syllabic" in spec:
+            row["syllabic"] = spec["syllabic"]
+        languages[tag] = languages[f"{tag.split('-')[0]}-{script}"] = row
     return {
         "languages": dict(sorted(languages.items())),
         "vowels": {iso[script]: "".join(sorted(vowels)) for script, vowels in SCRIPT_VOWELS.items()},

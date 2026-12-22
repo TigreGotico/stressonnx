@@ -70,7 +70,7 @@ A `simple` language is one vocabulary file in the model repository and one langu
 6. Run the tests:
 
    ```bash
-   python -m pytest -q tests/test_stress_simple.py tests/test_v2_api.py
+   python -m pytest -q tests/test_stress_simple.py tests/test_v2_api.py tests/test_language_table.py
    ```
 
 ## Path B: a `silero` bundle

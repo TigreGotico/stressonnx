@@ -16,7 +16,7 @@ This page is for a coding agent that changes this repo.
 - `stressonnx/pipeline.py`: `StressPipeline`, the model choice (`prefer=`), the fallback and the failure cache. `StressResult` and `StressedWord` (`stressed_indices`; `stressed_index` is a read-only property).
 - `stressonnx/stressor.py`: `make_stressor()`, the factory from a model id to a backend.
 - `stressonnx/registry.py`: `ModelEntry`, `MODEL_REGISTRY`, `DEFAULT_MODEL`, the language sets (`SILERO_LANGS`, `SIMPLE_LANGS`, `ALL_LANGS`), `StressorBackend`, `FALLBACK_PRIORITY`, `hf_dir()`, `HF_REPO_REVISION`.
-- `stressonnx/langs.py`: loads and checks `stressonnx/languages/*.json` (`read_languages`), holds `ALL_LANGS`, and resolves a BCP-47 tag with `resolve_lang(tag)`. `resolve_in(tag, supported)` does it for a subset.
+- `stressonnx/langs.py`: loads and checks `stressonnx/languages/*.json` (`read_languages`), holds `ALL_LANGS`, and resolves a BCP-47 tag with `resolve_lang(tag)`. `resolve_in(tag, supported)` does it for a subset. `langs.table()` is public, although `__all__` does not list it: it returns `language_table.json`.
 - `stressonnx/languages/<tag>.json`: one file for each language. Language facts go here, not in Python. See [Language files](language-files.md).
 - `stressonnx/backends/_base.py`: `LazyModel` (load once, with a lock; an error becomes `ModelLoadError`) and `MarkingModel` (`mark_offsets`, `render`, `__call__`). `onnx_session()` builds every onnxruntime session; `STRESSONNX_ORT_THREADS` sets its intra-op threads.
 - `stressonnx/backends/`: one module for each family. Each class subclasses `MarkingModel` and defines `_load()` and `_composed_mark_offsets()`.
@@ -24,6 +24,7 @@ This page is for a coding agent that changes this repo.
 - `stressonnx/errors.py`: `StressonnxError`, `UnsupportedLanguageError`, `UnknownModelError`, `ModelDownloadError`, `ModelLoadError`.
 - `stressonnx/download.py`: the one download path, pinned to `HF_REPO_REVISION`.
 - `stressonnx/model_sizes.json`: the download size of each `prefer=` candidate, from `export/model_sizes.py`.
+- `stressonnx/language_table.json`: the languages, scripts and vowels for packages that do not import stressonnx, from `export/build_language_table.py`. See [Language files](language-files.md#the-language-table-for-other-packages).
 - `benchmarks/run.py`: writes `benchmarks/RESULTS.md` and `benchmarks/results.json`.
 - `export/`: scripts that convert upstream models. They need the `export` extra and are not used at runtime.
 - `docs/img/plot_*.py`: the figures. Each script reads a committed result file.

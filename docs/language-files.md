@@ -65,26 +65,32 @@ Every file has these keys.
 
 `stressonnx/language_table.json` gives another package the supported languages and the vowels without an import of stressonnx. `export/build_language_table.py` writes it from the language files and from `SCRIPT_VOWELS`.
 
-- `languages`: tag → `lang`, the tag that `resolve_lang` returns, and `script`, the ISO 15924 code. Each language has one entry with its script subtag (`ru-Cyrl`) and, when its tag has no script subtag, one entry without it (`ru`).
-- `vowels`: ISO 15924 code → the letters of `SCRIPT_VOWELS` that can carry a stress mark.
+- `languages`: tag → `lang`, the tag that `resolve_lang` returns, and `script`, the ISO 15924 code. Each language has one entry with its script subtag (`ru-Cyrl`) and, when its tag has no script subtag, one entry without it (`ru`). A language with a syllabic consonant also has `syllabic`: Macedonian has `р`.
+- `vowels`: ISO 15924 code → the letters of `SCRIPT_VOWELS`, the vowels of all the languages of that script together. One language does not use them all: `ў` is a vowel in Uzbek and a consonant in Belarusian.
+
+stressonnx puts a stress mark after a letter of `vowels` or after a `syllabic` letter of the language (`цр́ква`).
 
 To resolve a BCP-47 tag as `resolve_lang` does:
 
 1. Split the tag at `-` or `_`. Write the language subtag in lowercase.
-2. If the second subtag has four letters, it is a script. Add it with a capital first letter (`uz_latn_UZ` gives `uz-Latn`). Ignore every other subtag.
-3. Look the result up in `languages`. If it is not there, stressonnx does not support the tag.
+2. If the second subtag has four letters, it is a script. Write its first letter as a capital and the other three in lowercase, then add it: `uz_latn_UZ` and `uz-LATN` give `uz-Latn`. Ignore every other subtag.
+3. Look the result up in `languages`. If it is not there, stressonnx does not support the tag. `az` and `uz` are not there, because each has two scripts: use `az-Latn` or `az-Cyrl`.
 
-`stressonnx.langs.table()` returns the contents of the file. This code reads the file and does not import the package:
+`stressonnx.langs.table()` returns the contents of the file. This code reads the file and does not import the package. `table` is `None` when stressonnx is not installed or its release has no such file:
 
 ```python
 import json
 from importlib.util import find_spec
 from pathlib import Path
 
-path = Path(find_spec("stressonnx").origin).with_name("language_table.json")
-table = json.loads(path.read_text(encoding="utf-8"))
-print(table["languages"]["ru"])  # {'lang': 'ru', 'script': 'Cyrl'}
+spec = find_spec("stressonnx")
+path = spec and Path(spec.origin).with_name("language_table.json")
+table = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else None
 ```
+
+Releases up to 0.0.3a91 do not have the file. A package that depends on stressonnx puts a later release in its version floor.
+
+A package that must answer without stressonnx cannot read a file from its wheel. Such a package ships a copy of `language_table.json`. In its test environment it installs stressonnx, and one test compares the copy with `stressonnx.langs.table()`.
 
 ## Rules for a change
 
