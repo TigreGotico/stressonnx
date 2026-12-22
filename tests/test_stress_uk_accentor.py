@@ -146,9 +146,9 @@ def test_mark_offsets_point_at_vowels(accentor):
     text = "Привіт хлопче, як справи."
     marks, yo = accentor.mark_offsets(text)
     assert yo == []
-    assert marks == [4, 9, 21]
+    assert marks == {4: "model", 9: "model", 21: "model"}
     assert [text[o] for o in marks] == ["і", "о", "а"]
-    assert marks == _offsets_of_marks("Приві́т хло́пче, як спра́ви.")
+    assert list(marks) == _offsets_of_marks("Приві́т хло́пче, як спра́ви.")
 
 
 def test_marks_after_a_consonant_are_dropped(accentor):
@@ -189,7 +189,7 @@ def test_mark_offsets_on_decomposed_text_index_base_letters(accentor):
     # in NFD an offset lands on the base letter (ї is і + U+0308)
     assert [nfd[o] for o in marks] == [unicodedata.normalize("NFD", text[o])[0] for o in nfc_marks]
     # an offset moves right by one for every combining mark before it
-    assert marks == [
+    assert list(marks) == [
         o + sum(1 for ch in unicodedata.normalize("NFD", text[:o]) if unicodedata.combining(ch))
         for o in nfc_marks]
 

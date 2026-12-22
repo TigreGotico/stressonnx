@@ -308,7 +308,7 @@ class SileroStressor(MarkingModel):
         ]
 
     def _composed_mark_offsets(self, text: str):
-        """Offsets (into *text*) of stressed vowels and е→ё substitutions.
+        """Offsets (into *text*) of stressed vowels, each mapped to its source, and of е→ё substitutions.
 
         With yo enabled (``ru``) this is a port of silero_stress's
         ``SileroStress.__call__`` (default flags): the homosolver stresses
@@ -325,7 +325,7 @@ class SileroStressor(MarkingModel):
         stress_preds, stress_probs, yo_preds, yo_probs = self._predict(clean_tokens)
         homograph_ordinals = self._homograph_ordinals(raw_tokens, clean_tokens)
 
-        marks, yo_out = [], []
+        marks, yo_out = {}, []
         pos = 0
         sentence_start = True
         for wi, (raw_word, clean_word, need) in enumerate(
@@ -336,7 +336,7 @@ class SileroStressor(MarkingModel):
             word_marks = sorted(o - start for o in homo_marks if start <= o < pos)
             word_yo = sorted(o - start for o in homo_yo if start <= o < pos)
             if not need:
-                marks.extend(start + o for o in word_marks)
+                marks.update(dict.fromkeys((start + o for o in word_marks), "model"))
                 yo_out.extend(start + o for o in word_yo)
                 if any(c in ".!?\u2026" for c in raw_word):
                     sentence_start = True
@@ -347,7 +347,7 @@ class SileroStressor(MarkingModel):
 
             if word_marks:
                 # a resolved homograph keeps the homosolver's stress
-                marks.extend(start + o for o in word_marks)
+                marks.update(dict.fromkeys((start + o for o in word_marks), "model"))
                 if word_yo or "ё" in raw_lower:
                     yo_out.extend(start + o for o in word_yo)
                     continue
@@ -360,24 +360,25 @@ class SileroStressor(MarkingModel):
 
             if with_yo and "ё" in raw_lower:
                 # ё is inherently stressed — mark each ё the input already has
-                marks.extend(start + i for i, c in enumerate(raw_lower) if c == "ё")
+                marks.update(dict.fromkeys(
+                    (start + i for i, c in enumerate(raw_lower) if c == "ё"), "rule"))
                 continue
 
-            ordinal = None
+            ordinal, source = None, "vocabulary"
             if wi > 0 and raw_tokens[wi - 1].lower() == "по-":
                 ordinal = _PO_ADVERBS.get(self.lang, {}).get(clean_word)
             if ordinal is None:
                 ordinal = self._dictionary_ordinal(clean_word, raw_word, at_sentence_start)
             if ordinal is None and self._homograph_applies(raw_word, at_sentence_start):
-                ordinal = homograph_ordinals.get(wi)
+                ordinal, source = homograph_ordinals.get(wi), "rule"
             if ordinal is not None:
                 positions, _, _, _ = self._get_positions(raw_lower, [ordinal], [])
-                marks.extend(start + p for p in positions)
+                marks.update(dict.fromkeys((start + p for p in positions), source))
                 continue
 
             if clean_word in self._exceptions:
                 m, y = self._exception_offsets(clean_word, raw_word, with_yo)
-                marks.extend(start + o for o in m)
+                marks.update(dict.fromkeys((start + o for o in m), "vocabulary"))
                 yo_out.extend(start + o for o in y)
                 continue
 
@@ -401,10 +402,11 @@ class SileroStressor(MarkingModel):
                     if p in stress_positions and raw_lower[p] == "е"
                 )
 
+            source = "model"
             if num_vowels == 1:
                 stress_positions = [first_vowel_pos]
-                set_stress = True
+                set_stress, source = True, "rule"
 
             if set_stress:
-                marks.extend(start + p for p in stress_positions)
+                marks.update(dict.fromkeys((start + p for p in stress_positions), source))
         return marks, yo_out

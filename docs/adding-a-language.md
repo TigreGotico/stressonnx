@@ -91,7 +91,7 @@ Upload the folder, then add `"silero": "<folder>"` to the `hf` object of the lan
 1. Write a backend class in `stressonnx/backends/<family>.py`. Subclass `MarkingModel` from `stressonnx/backends/_base.py`:
    - Set `_model_id`.
    - Define `_load()`. Get the files with `stressonnx.download._download_files`. `LazyModel` calls `_load()` once, under a lock, and changes an error into `ModelLoadError`.
-   - Define `_composed_mark_offsets(text)`. It gets NFC text and returns two lists: the offsets of the stressed vowels, and the offsets of each е that becomes ё. `MarkingModel` maps the offsets back to the input and renders the marks.
+   - Define `_composed_mark_offsets(text)`. It gets NFC text and returns two values: a dict from the offset of each stressed vowel to its source (`"vocabulary"`, `"model"` or `"rule"`), and a list of the offsets of each е that becomes ё. `MarkingModel` maps the offsets back to the input and renders the marks.
 2. Add a `ModelEntry` to `MODEL_REGISTRY` in `stressonnx/registry.py`, with a new `family` value.
 3. Add a branch for the family in `make_stressor()` in `stressonnx/stressor.py`.
 4. Add the export script to `export/`. Compare the ONNX output with the original model. `export/export_kubataba.py` is an example of an encoder and a one-step decoder in two ONNX files.

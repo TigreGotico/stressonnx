@@ -70,10 +70,10 @@ class MyCustomStressor:
     def __call__(self, text: str) -> str:
         return text
 
-    def mark_offsets(self, text: str) -> tuple[list, list]:
-        return [], []
+    def mark_offsets(self, text: str) -> tuple[dict, list]:
+        return {}, []
 
-    def render(self, text: str, marks: list, yo: list) -> str:
+    def render(self, text: str, marks: dict, yo: list) -> str:
         return text
 
 custom = MyCustomStressor()

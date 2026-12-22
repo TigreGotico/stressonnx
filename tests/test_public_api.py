@@ -15,7 +15,7 @@ PUBLIC_NAMES = {
     "StressedWord", "StressonnxError", "UnsupportedLanguageError", "UnknownModelError",
     "ModelDownloadError", "ModelLoadError", "MODEL_REGISTRY", "DEFAULT_MODEL", "ALL_LANGS",
     "FALLBACK_PRIORITY", "SCRIPT_VOWELS", "lang_to_script", "resolve_lang", "to_plus_notation",
-    "has_stress_mark",
+    "has_stress_mark", "StressSource",
 }
 
 REMOVED_NAMES = {

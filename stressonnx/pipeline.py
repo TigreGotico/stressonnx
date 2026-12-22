@@ -7,6 +7,7 @@ import time
 import unicodedata
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from stressonnx.errors import ModelDownloadError, ModelLoadError
 from stressonnx.langs import resolve_lang
@@ -63,6 +64,11 @@ class _Failure:
     delay: float
 
 
+#: Where the stress of a word comes from: a mark in the input, a word list of
+#: the model, a neural prediction or a language rule.
+StressSource = Literal["input", "vocabulary", "model", "rule"]
+
+
 @dataclass(frozen=True)
 class StressedWord:
     """One whitespace-delimited word of the input; ``text == original[start:end]``.
@@ -70,6 +76,8 @@ class StressedWord:
     ``stressed_indices`` are the offsets, within the word, of each stressed
     vowel or syllabic consonant; a hyphenated compound has one per part.
     ``yo_restored`` is True when the backend rewrote е→ё inside the word.
+    ``source`` tells where the first stress of the word comes from; it is
+    None for a word without stress.
     """
 
     text: str
@@ -77,6 +85,7 @@ class StressedWord:
     end: int
     stressed_indices: tuple[int, ...] = ()
     yo_restored: bool = False
+    source: StressSource | None = None
 
     @property
     def stressed_index(self) -> int | None:
@@ -266,11 +275,12 @@ class StressPipeline:
             marks, yo = backend.mark_offsets(t)
             return marks, yo, backend.render(t, marks, yo)
 
-        mark_offsets, yo_offsets, marked = self._execute(
+        sources, yo_offsets, marked = self._execute(
             text, lang, model, fallback, prefer, runner
         )
         # backends skip a word that the input already marks
-        marks = sorted(set(mark_offsets) | set(_input_mark_offsets(text)))
+        sources |= dict.fromkeys(_input_mark_offsets(text), "input")
+        marks = sorted(sources)
         yo = sorted(yo_offsets)
 
         words = []
@@ -284,6 +294,7 @@ class StressPipeline:
             words.append(StressedWord(
                 text=token, start=start, end=end, stressed_indices=stressed,
                 yo_restored=bisect_left(yo, start) < bisect_left(yo, end),
+                source=sources[marks[lo]] if stressed else None,
             ))
         return StressResult(original=text, marked=marked, words=tuple(words))
 

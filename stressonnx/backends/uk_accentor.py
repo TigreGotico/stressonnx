@@ -188,7 +188,7 @@ class UkAccentorStressor(MarkingModel):
         # the last step (max_length is at least 20) has always returned
 
     # Public contract
-    def _composed_mark_offsets(self, text: str) -> tuple[list, list]:
+    def _composed_mark_offsets(self, text: str) -> tuple[dict, list]:
         self._ensure_loaded()
         clean_to_text = [i for i, ch in enumerate(text) if ch != STRESS_TOKEN]
         clean = "".join(text[i] for i in clean_to_text)
@@ -202,4 +202,4 @@ class UkAccentorStressor(MarkingModel):
                     and j > 0 and clean[j - 1].lower() in _VOWELS):
                 marks.append(j - 1)
             end_out, end_clean = i + n, j + n
-        return [clean_to_text[o] for o in marks], []
+        return dict.fromkeys((clean_to_text[o] for o in marks), "model"), []

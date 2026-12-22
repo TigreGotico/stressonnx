@@ -208,12 +208,12 @@ accepted wherever `StressNotation` is expected.
 @runtime_checkable
 class StressorBackend(Protocol):
     def __call__(self, text: str) -> str: ...
-    def mark_offsets(self, text: str) -> tuple[list, list]: ...
-    def render(self, text: str, marks: list, yo: list) -> str: ...
+    def mark_offsets(self, text: str) -> tuple[dict, list]: ...
+    def render(self, text: str, marks: dict, yo: list) -> str: ...
 ```
 
-`mark_offsets()` gives the offsets in `text` of the stressed characters and
-of each е that becomes ё. `render()` writes them into `text`, and
+`mark_offsets()` gives a dict from the offset in `text` of each stressed
+character to its `StressSource`, and the offsets of each е that becomes ё. `render()` writes them into `text`, and
 `backend(text)` does both. All six backend classes satisfy this protocol.
 `make_stressor()` returns
 type `StressorBackend`.

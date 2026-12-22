@@ -94,16 +94,17 @@ class ModelEntry:
 class StressorBackend(Protocol):
     """The interface of every backend class.
 
-    ``mark_offsets(text)`` gives ``(marks, yo)``: offsets in *text* of the
-    stressed characters and of each е that becomes ё.  ``render`` writes
+    ``mark_offsets(text)`` gives ``(marks, yo)``: a dict from each offset in
+    *text* of a stressed character to its :data:`~stressonnx.StressSource`,
+    and the offsets of each е that becomes ё.  ``render`` writes
     them as U+0301 marks; ``backend(text)`` does both.
     """
 
     def __call__(self, text: str) -> str: ...
 
-    def mark_offsets(self, text: str) -> tuple[list, list]: ...
+    def mark_offsets(self, text: str) -> tuple[dict, list]: ...
 
-    def render(self, text: str, marks: list, yo: list) -> str: ...
+    def render(self, text: str, marks: dict, yo: list) -> str: ...
 
 
 HF_REPO_ID = "TigreGotico/stressonnx-models"

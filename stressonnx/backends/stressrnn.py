@@ -151,8 +151,8 @@ class StressRnnStressor(MarkingModel):
         return out
 
     def _stressed_words(self, text: str) -> list:
-        """``(lowercase word, stressed vowel index)`` for every word that gets
-        a mark, in text order."""
+        """``(lowercase word, stressed vowel index, source)`` for every word
+        that gets a mark, in text order."""
         results = []
         batch, batch_words, batch_slots = [], [], []
         for word_with_context in self._words_with_context(text):
@@ -163,14 +163,14 @@ class StressRnnStressor(MarkingModel):
                 if "_" in word_with_context else word_with_context
             vowels = _vowel_indices(word_with_context)
             if len(vowels) == 1:
-                results.append((word_with_context, vowels[-1]))
+                results.append((word_with_context, vowels[-1], "rule"))
             elif not _RE_TWO_VOWELS.search(word_with_context):
                 continue
             elif word in self._exceptions or word.replace("ё", "е") in self._exceptions:
                 idx = self._exceptions.get(word)
                 if idx is None:
                     idx = self._exceptions[word.replace("ё", "е")]
-                results.append((word, idx))
+                results.append((word, idx, "vocabulary"))
             elif len(word_with_context) <= _MAX_INPUT_LEN:
                 batch.append(word_with_context)
                 batch_words.append(word)
@@ -178,20 +178,20 @@ class StressRnnStressor(MarkingModel):
                 results.append(None)
         for slot, word, (idx, prob) in zip(batch_slots, batch_words, self._predict(batch)):
             if prob >= self.accuracy_threshold:
-                results[slot] = (word, idx)
+                results[slot] = (word, idx, "model")
         return [r for r in results if r is not None]
 
     # Public contract
-    def _composed_mark_offsets(self, text: str) -> tuple[list, list]:
+    def _composed_mark_offsets(self, text: str) -> tuple[dict, list]:
         self._ensure_loaded()
         stressed = self._stressed_words(text)
-        marks = []
+        marks = {}
         k = 0
         for start, token in _tokenize(text):
             if k == len(stressed) or not _vowel_indices(token.lower()):
                 continue
-            word, idx = stressed[k]
+            word, idx, source = stressed[k]
             if word == token.lower():
-                marks.append(start + idx)
+                marks[start + idx] = source
                 k += 1
         return marks, []

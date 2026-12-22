@@ -371,8 +371,8 @@ class SimpleStressor(MarkingModel):
                     return i + 1 if _digraph_head(raw_lower, i) else i
         return None
 
-    def _word_offset(self, clean_word: str, raw_lower: str) -> Optional[int]:
-        """Char offset of the stressed nucleus of one token, or None.
+    def _word_offset(self, clean_word: str, raw_lower: str) -> tuple[Optional[int], str]:
+        """Char offset of the stressed nucleus of one token, or None, and its source.
 
         The vocabulary answers in superset-vowel ordinals, the rule in
         char offsets; both end as an offset into *raw_lower*.  Out of the
@@ -381,23 +381,24 @@ class SimpleStressor(MarkingModel):
         positional rule is consulted.
         """
         if clean_word in self._vocab:
-            return self._ordinal_offset(raw_lower, self._vocab[clean_word])
+            return self._ordinal_offset(raw_lower, self._vocab[clean_word]), "vocabulary"
         marked = [i for i, c in enumerate(raw_lower) if c in self._self_stressed]
         if len(marked) == 1:
-            return marked[0]
-        return self._rule_offset(raw_lower)
+            return marked[0], "rule"
+        return self._rule_offset(raw_lower), "rule"
 
     def _composed_mark_offsets(self, text: str):
         """Offsets (into *text*) of every stressed vowel — the primitive.
 
-        Returns ``(mark_offsets, yo_offsets)``; the simple family never
-        substitutes е→ё, so the second list is always empty.
+        Returns ``(marks, yo_offsets)``: *marks* maps each offset to its
+        source; the simple family never substitutes е→ё, so the second list
+        is always empty.
         """
         self._ensure_loaded()
         tokens = tokenize(text.translate(self._fold), self._re_cond, lang=self.lang, turkic=self._turkic)
         raw = tokens.raw
         po_adverbs = self._po_adverbs
-        offsets = []
+        marks = {}
         pos = 0
         for i, (raw_word, clean_word, need) in enumerate(zip(*tokens)):
             start = pos
@@ -409,9 +410,9 @@ class SimpleStressor(MarkingModel):
             if po_ordinal is not None and (i == 0 or raw[i - 1].lower() != "по-"):
                 po_ordinal = None
             if po_ordinal is not None:
-                idx = self._ordinal_offset(raw_lower, po_ordinal)
+                idx, source = self._ordinal_offset(raw_lower, po_ordinal), "vocabulary"
             else:
-                idx = self._word_offset(clean_word, raw_lower)
+                idx, source = self._word_offset(clean_word, raw_lower)
             if idx is not None:
-                offsets.append(start + idx)
-        return offsets, []
+                marks[start + idx] = source
+        return marks, []

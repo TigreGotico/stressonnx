@@ -79,6 +79,25 @@ One rule applies to every model family:
 
 To let the model stress a word again, remove its marks before the call.
 
+## Source of a stress
+
+`StressedWord.source` tells where the stress of a word comes from. The backend sets the value at the step that stresses the word. When a word has more than one mark, for example a compound with a hyphen, the value applies to its first mark.
+
+- `"input"`: the input marks the word with U+0301 or `+`. The word comes back unchanged.
+- `"vocabulary"`: a word list of the model gives the stress.
+- `"model"`: a neural network predicts the stress.
+- `"rule"`: a language rule gives the stress.
+- `None`: the word has no stress.
+
+| Family | Values | Step for each value |
+| :--- | :--- | :--- |
+| `simple` | input, vocabulary, rule, None | vocabulary: the word list and the `по-` adverb list. rule: a word with one vowel, a word with one ё, and the positional rule of the language. |
+| `silero` | input, vocabulary, model, rule, None | vocabulary: the dictionary, the exceptions list and the `по-` adverb list. model: the stress head and the Russian homograph model. rule: a word with one vowel, a Russian word with ё, and the Belarusian homograph rules. |
+| `ruaccent` | input, vocabulary, model, rule, None | vocabulary: the accent dictionary and the `по-` adverb list. model: the homograph model and the accent model. A word that silero fills keeps the source that silero gives. |
+| `stressrnn` | input, vocabulary, model, rule, None | vocabulary: the exceptions list. model: the network. rule: a word with one vowel. |
+| `kubataba` | input, model, None | model: the network. |
+| `uk-accentor` | input, model, None | model: the network. |
+
 ## ё restoration (Russian)
 
 Some Russian families write ё where the text has е:

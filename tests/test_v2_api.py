@@ -91,7 +91,7 @@ def test_analyze_compound_marks_per_word():
 
 def test_stressed_word_index_is_first_of_indices():
     (w,) = analyze("Татарстан", "tt").words
-    assert w == StressedWord("Татарстан", 0, 9, (7,))
+    assert w == StressedWord("Татарстан", 0, 9, (7,), source="rule")
     assert StressedWord(text="мир", start=0, end=3, stressed_indices=(1,)).stressed_index == 1
     assert StressedWord(text="на", start=0, end=2, stressed_indices=()).stressed_index is None
     assert StressedWord("на", 0, 2).stressed_index is None

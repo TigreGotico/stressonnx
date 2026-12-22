@@ -131,7 +131,7 @@ class KubatabaStressor(MarkingModel):
         return offsets
 
     # Public contract
-    def _composed_mark_offsets(self, text: str) -> tuple[list, list]:
+    def _composed_mark_offsets(self, text: str) -> tuple[dict, list]:
         """Offsets into NFC *text* of the vowels to mark.
 
         Stress marks already in the input are removed before the model
@@ -149,4 +149,4 @@ class KubatabaStressor(MarkingModel):
         for start, window in _windows(plain):
             for o in self._aligned_marks(window, self._generate(window)):
                 offsets.append(plain_to_text[start + o])
-        return sorted(offsets), []
+        return dict.fromkeys(sorted(offsets), "model"), []

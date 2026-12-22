@@ -84,4 +84,4 @@ def test_dictionary_compound_keeps_its_dictionary_mark(stressor, accents):
     plus = accents[word]
     vowel = plus.index("+")
     expected = word[:vowel + 1] + STRESS_TOKEN + word[vowel + 1:]
-    assert stressor._process_accent([word], ["STRESS"]) == [expected]
+    assert stressor._process_accent([word], ["STRESS"], [None]) == [expected]

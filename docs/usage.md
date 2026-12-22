@@ -117,6 +117,7 @@ if lang_to_script(lang) in MODEL_REGISTRY[model_id].input_scripts:
 | `StressPipeline` | An engine with its own cache, `cache_dir` and failure policy. |
 | `StressResult` | The result of `analyze()`. |
 | `StressedWord` | One word of a `StressResult`. |
+| `StressSource` | The values of `StressedWord.source`: where the stress of a word comes from. |
 | `StressonnxError` | The base class of every error. |
 | `UnsupportedLanguageError` | The language has no model. |
 | `UnknownModelError` | The model id is not in `MODEL_REGISTRY`. |

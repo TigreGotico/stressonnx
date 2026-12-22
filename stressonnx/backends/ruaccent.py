@@ -90,6 +90,10 @@ _DELETED_WHITESPACE = str.maketrans(dict.fromkeys("\x0b\x0c\x1c\x1d\x1e\x1f\x85"
 # Position limit of the BERT-family models.
 _MAX_TOKENS = 512
 
+# Longest word the char-level accent model takes: its RoFormer has 60
+# positions, and a word of n characters is n + 2 tokens (BOS and EOS).
+_ACCENT_MAX_CHARS = 58
+
 # Words on each side of a homograph that the omograph model sees.  The
 # window keeps its full size (2 * this + 1 words) near the ends of a
 # sentence, so a sentence of up to that many words is scored whole.
@@ -444,8 +448,13 @@ class RuAccentStressor(MarkingModel):
         ]
 
     def _put_accent(self, word: str) -> str:
-        """Accentuate a single word with the char-level RoFormer model."""
+        """Accentuate a single word with the char-level RoFormer model.
+
+        A word past the model's position limit is returned unmarked.
+        """
         lower = word.lower()
+        if len(lower) > _ACCENT_MAX_CHARS:
+            return word
         # BOS=2, EOS=3, UNK=1
         ids = [2] + [self._char_vocab.get(c, 1) for c in lower] + [3]
         input_ids = np.array([ids], dtype=np.int64)
@@ -496,8 +505,8 @@ class RuAccentStressor(MarkingModel):
                 words[i] = _fix_capital(word, self._yo_homographs.get(lw, word))
         return words
 
-    def _process_omographs(self, splitted_text: list) -> list:
-        """Resolve homographs using the NLI model.
+    def _process_omographs(self, splitted_text: list, sources: list) -> list:
+        """Resolve homographs using the NLI model; set *sources* of each to "model".
 
         Each omograph is scored against the *original* (pre-modification) context
         to avoid leaking prior stress decisions into subsequent classifications.
@@ -523,6 +532,7 @@ class RuAccentStressor(MarkingModel):
             splitted_text[pos] = _match_case(
                 original[pos], _plus_to_diacritic(variants[int(np.argmax(probs))])
             )
+            sources[pos] = "model"
         return splitted_text
 
     def _omograph_feed(self, words: list, pos: int, hyp: str) -> dict:
@@ -552,7 +562,8 @@ class RuAccentStressor(MarkingModel):
             )
         return feed
 
-    def _process_accent(self, words: list, stress_usages: list) -> list:
+    def _process_accent(self, words: list, stress_usages: list, sources: list) -> list:
+        """Stress each word without a mark; set *sources* of each word it marks."""
         for i, word in enumerate(words):
             if STRESS_TOKEN in word:
                 continue
@@ -565,6 +576,7 @@ class RuAccentStressor(MarkingModel):
                 vowels = [k for k, c in enumerate(word.lower()) if c in _RU_VOWELS]
                 at = vowels[_PO_ADVERBS["ru"][word.lower()]] + 1
                 words[i] = word[:at] + STRESS_TOKEN + word[at:]
+                sources[i] = "vocabulary"
                 continue
             # кто́-то, что́-либо, пришёл-таки: the post-hyphen enclitic
             # particle never carries word stress
@@ -583,6 +595,7 @@ class RuAccentStressor(MarkingModel):
                     and self._count_vowels(lower) > 1
                 ):
                     words[i] = self._put_accent(word)
+                    sources[i] = "model"
                 else:
                     # 'stressed' uses '+'-before-vowel notation from the dict.
                     # Convert: for each '+' at pos p in 'stressed', the vowel
@@ -597,13 +610,14 @@ class RuAccentStressor(MarkingModel):
                         ):
                             result_chars.insert(vowel_idx + 1, STRESS_TOKEN)
                     words[i] = "".join(result_chars)
+                    sources[i] = "vocabulary"
         return words
 
-    def _process_sentence(self, sentence: str) -> tuple[list, list]:
-        """Offsets into *sentence* of stressed vowels and е→ё substitutions."""
+    def _process_sentence(self, sentence: str) -> tuple[dict, list]:
+        """Offsets into *sentence* of stressed vowels, each mapped to its source, and of е→ё substitutions."""
         words, remaining = _ruaccent_split_by_words(sentence)
         if not words:
-            return [], []
+            return {}, []
         stress_usages = self._predict_word_labels(
             sentence, self._stress_usage_sess, self._stress_usage_tok,
             self._stress_id2label, has_tti=True,
@@ -617,12 +631,13 @@ class RuAccentStressor(MarkingModel):
         ]
         original = list(words)
         words = self._process_yo(words, sentence)
-        words = self._process_omographs(words)
-        words = self._process_accent(words, stress_usages)
+        sources = [None] * len(words)
+        words = self._process_omographs(words, sources)
+        words = self._process_accent(words, stress_usages, sources)
 
-        marks, yo = [], []
+        marks, yo = {}, []
         pos = 0
-        for gap, word, result in zip(remaining, original, words):
+        for gap, word, result, source in zip(remaining, original, words, sources):
             pos += len(gap)
             # every step keeps the letters of a word and may only turn е
             # into ё; a word that comes back otherwise contributes nothing
@@ -630,7 +645,7 @@ class RuAccentStressor(MarkingModel):
                 i = pos
                 for ch in result:
                     if ch == STRESS_TOKEN:
-                        marks.append(i - 1)
+                        marks[i - 1] = source
                         continue
                     if ch in "ёЁ" and sentence[i] in "еЕ":
                         yo.append(i)
@@ -639,8 +654,8 @@ class RuAccentStressor(MarkingModel):
         return marks, yo
 
 
-    def mark_offsets(self, text: str) -> tuple[list, list]:
-        """Offsets in *text* of the stressed characters and of each е that becomes ё.
+    def mark_offsets(self, text: str) -> tuple[dict, list]:
+        """Offsets in *text* of the stressed characters, each mapped to its source, and of each е that becomes ё.
 
         The models read *text* the way upstream RUAccent feeds them: composed
         (so NFD й and ё survive), without its stress marks and without the
@@ -652,15 +667,16 @@ class RuAccentStressor(MarkingModel):
         norm = "".join(base[i] for i in kept).translate(_DELETED_WHITESPACE)
         marks, yo = self._process_sentence(norm)
         whole = _whole_words(base, kept, norm)
-        marks = [kept[o] for o in marks if o in whole]
+        marks = {kept[o]: source for o, source in marks.items() if o in whole}
         if self._silero is not None:
-            marks += self._silero_fill(base, kept, norm, whole, marks)
+            marks |= self._silero_fill(base, kept, norm, whole, marks)
         yo = [kept[o] for o in yo if o in whole and base[kept[o]] in "еЕ"]
-        return (drop_marked_words(text, [origin[o] for o in marks]),
+        sources = {origin[o]: source for o, source in marks.items()}
+        return ({o: sources[o] for o in drop_marked_words(text, list(sources))},
                 drop_marked_words(text, [origin[o] for o in yo]))
 
-    def _silero_fill(self, base: str, kept: list, norm: str, whole: set, marks: list) -> list:
-        """silero's marks, as offsets into *base*, on the tokens *marks* leaves unmarked.
+    def _silero_fill(self, base: str, kept: list, norm: str, whole: set, marks: dict) -> dict:
+        """silero's marks, as offsets into *base* mapped to silero's source, on the tokens *marks* leaves unmarked.
 
         A token is a run of letters and hyphens with two or more vowels
         (``что-то`` and ``из-за`` are one token each; ``на`` is not filled),
@@ -673,7 +689,7 @@ class RuAccentStressor(MarkingModel):
         (``нау̀чно-техни́ческий``) is not written.
         """
         silero_marks = self._silero.mark_offsets(base)[0]
-        fill = []
+        fill = {}
         for m in _FILL_UNIT_RE.finditer(norm):
             if self._count_vowels(m.group()) < 2:
                 continue
@@ -684,5 +700,5 @@ class RuAccentStressor(MarkingModel):
             unit = [o for o in silero_marks if o in span]
             if len(unit) > 1:
                 unit = [min(unit) if m.group().lower() in _FIRST_PART_STRESSED else max(unit)]
-            fill += unit
+            fill.update((o, silero_marks[o]) for o in unit)
         return fill

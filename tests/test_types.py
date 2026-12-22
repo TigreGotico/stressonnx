@@ -84,10 +84,10 @@ def test_protocol_needs_the_offset_interface():
             return text
 
     class MyStressor(CallOnly):
-        def mark_offsets(self, text: str) -> tuple[list, list]:
-            return [], []
+        def mark_offsets(self, text: str) -> tuple[dict, list]:
+            return {}, []
 
-        def render(self, text: str, marks: list, yo: list) -> str:
+        def render(self, text: str, marks: dict, yo: list) -> str:
             return text
 
     assert not isinstance(CallOnly(), StressorBackend)

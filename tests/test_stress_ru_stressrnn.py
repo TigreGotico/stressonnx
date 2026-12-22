@@ -122,7 +122,7 @@ def test_mark_offsets_point_at_vowels(stressrnn):
     marks, yo = stressrnn.mark_offsets(text)
     assert yo == []
     assert [text[o] for o in marks] == ["и", "а"]
-    assert marks == [4, 11]
+    assert list(marks) == [4, 11]
 
 
 def test_tokenize_round_trips():

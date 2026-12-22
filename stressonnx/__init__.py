@@ -18,6 +18,7 @@ from stressonnx.pipeline import (
     StressPipeline,
     StressResult,
     StressedWord,
+    StressSource,
 )
 from stressonnx.pipeline import DEFAULT_PIPELINE as _PIPELINE
 from stressonnx.registry import DEFAULT_MODEL, MODEL_REGISTRY, lang_to_script
@@ -97,6 +98,7 @@ __all__ = [
     "StressPipeline",
     "StressResult",
     "StressedWord",
+    "StressSource",
     "StressonnxError",
     "UnsupportedLanguageError",
     "UnknownModelError",
