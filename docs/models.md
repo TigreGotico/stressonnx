@@ -32,7 +32,7 @@ Full accuracy numbers, not just relative quality claims, live in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/ru-models-dark.svg">
-  <img alt="ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.871 is the lowest." src="img/ru-models.svg">
+  <img alt="ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.872 is the lowest." src="img/ru-models.svg">
 </picture>
 
 `img/plot_ru_models.py` makes this figure from `benchmarks/RESULTS.md`.
@@ -40,15 +40,15 @@ Full accuracy numbers, not just relative quality claims, live in
 | lang | model | accuracy | homograph accuracy |
 |------|-------|----------|--------------------|
 | ru | ruaccent | 0.947 | 0.833 |
-| ru | ruaccent-int8 | 0.946 | 0.825 |
+| ru | ruaccent-int8 | 0.947 | 0.829 |
 | ru | ruaccent-big-poetry | 0.942 | 0.753 |
 | ru | ruaccent-silero | 0.951 | 0.833 |
-| ru | ruaccent-silero-int8 | 0.951 | 0.825 |
+| ru | ruaccent-silero-int8 | 0.951 | 0.829 |
 | ru | silero | 0.944 | 0.753 |
 | ru | stressrnn | 0.892 | 0.767 |
 | ru | kubataba | 0.888 | 0.816 |
-| ru | simple | 0.871 | 0.000 |
-| uk | silero | 0.843 | not measured |
+| ru | simple | 0.872 | 0.000 |
+| uk | silero | 0.844 | not measured |
 | uk | uk-accentor | 0.795 | not measured |
 | uk | simple | 0.534 | not measured |
 | be | silero | 0.924 | not measured |
@@ -56,21 +56,21 @@ Full accuracy numbers, not just relative quality claims, live in
 
 The rows are the russtress gold set (11124 targets; homograph accuracy on
 the 724 targets in the RUAccent omograph roster). On Russian, `ruaccent`
-and `silero` differ by 0.003 in plain accuracy (exact McNemar p = 0.047);
+and `silero` differ by 0.003 in plain accuracy (exact McNemar p = 0.075);
 `ruaccent` is more accurate on the homograph targets. On the Wiktionary
 example sentences (137221 targets) `silero` scores 0.985 against
 `ruaccent`'s 0.976 (p = 1e-104), and `ruaccent` keeps the higher homograph
 accuracy (0.926 against 0.908). Its larger download gives homograph
 resolution from a wider context. The default, `ruaccent-silero`, has the
 highest score on both gold sets (0.951 and 0.990); its int8 variant ties
-with it (McNemar p = 0.307 and 0.786). `stressrnn` is below `ruaccent` and
-`silero` (McNemar p = 7e-106 against `ruaccent`, p = 6e-90 against
+with it (McNemar p = 0.664 and 0.786). `stressrnn` is below `ruaccent` and
+`silero` (McNemar p = 2e-106 against `ruaccent`, p = 5e-91 against
 `silero`), and the russtress file is the
 corpus the StressRNN BiLSTM was trained on, so its number is optimistic.
 For Belarusian, `silero` (neural, the default) is substantially more
 accurate than `model="simple"` (vocabulary lookup). For Ukrainian,
-`uk-accentor` scores 0.795 (95% CI 0.788 to 0.802) against `silero`'s 0.843
-(0.837 to 0.850) on the same 12 252 russtress targets, McNemar p = 7e-63,
+`uk-accentor` scores 0.795 (95% CI 0.788 to 0.802) against `silero`'s 0.844
+(0.837 to 0.850) on the same 12 252 russtress targets, McNemar p = 2e-63,
 with `benchmarks/run.py` scoring (a hit marks exactly the gold vowel and no
 other; `uk-accentor` writes two marks on some words). The russtress rows
 carry labels from the same lineage as its training data (see the
@@ -292,10 +292,10 @@ Measured on a laptop with two onnxruntime threads per session:
 | ruaccent ms/row, Wiktionary sentences | 84 | 23 |
 | ruaccent-silero ms/row, russtress | 10.8 | 12.3 |
 | ruaccent-silero ms/row, Wiktionary sentences | 32.7 | 16.2 |
-| ruaccent accuracy, russtress (11124 targets) | 0.9471 | 0.9463 |
-| ruaccent homograph accuracy, russtress (724) | 0.833 | 0.825 |
+| ruaccent accuracy, russtress (11124 targets) | 0.9472 | 0.9468 |
+| ruaccent homograph accuracy, russtress (724) | 0.833 | 0.829 |
 | ruaccent accuracy, Wiktionary (137221 targets) | 0.9762 | 0.9760 |
-| ruaccent-silero accuracy, russtress | 0.9513 | 0.9507 |
+| ruaccent-silero accuracy, russtress | 0.9513 | 0.9510 |
 | ruaccent-silero accuracy, Wiktionary | 0.9900 | 0.9900 |
 | ruaccent-silero accuracy, ruslan-stressed (SILVER, 176255) | 0.9780 | 0.9781 |
 
@@ -350,7 +350,7 @@ rows are in `benchmarks/RESULTS.md`):
 
 | set | targets | ruaccent | silero | ruaccent-silero | vs ruaccent (only right / ruaccent only right / p) | vs silero |
 |-----|---------|----------|--------|-----------------|------|------|
-| russtress | 11124 | 0.947 | 0.944 | 0.951 | 46 / 0 / 3e-14 | 179 / 97 / 9e-07 |
+| russtress | 11124 | 0.947 | 0.944 | 0.951 | 45 / 0 / 6e-14 | 174 / 97 / 3e-06 |
 | wiktionary | 137221 | 0.976 | 0.985 | 0.990 | 1893 / 0 / < 1e-300 | 1234 / 615 / 1e-47 |
 
 On russtress the homograph accuracy is that of `ruaccent` (0.833),
@@ -359,9 +359,9 @@ rises from 0.926 to 0.933: the fill marks homograph targets that `ruaccent`
 left unmarked.
 The cost is the `silero` bundle on top of `ruaccent` (48.3 MB more download,
 about 30 MB more peak memory: 763 MB against 730 MB on 300 russtress rows)
-and one `silero` pass per call (11.4 against 9.5 ms per russtress row in
-the scoreboard run). `ruaccent` itself is unchanged: `model="ruaccent"`
-gives the same output as before.
+and one `silero` pass per call (10.8 against 7.5 ms per russtress row on a
+laptop, as in the [Precision](#precision) table). `model="ruaccent"` runs no
+`silero` pass.
 
 ### The big_poetry omograph model
 
@@ -527,7 +527,7 @@ The stored stress is an index into the key, and the runtime maps it onto the
 token as written. A quote, a soft hyphen or a missing apostrophe therefore
 keeps the mark on the same letter.
 
-With the layer, `silero` scores 0.843 on the russtress Ukrainian gold and
+With the layer, `silero` scores 0.844 on the russtress Ukrainian gold and
 0.905 on the Wiktionary example sentences (`benchmarks/RESULTS.md`).
 `export/build_uk_word_stress_vocab.py` rebuilds the layer from the pinned
 upstream release. A rebuilt `accentor.onnx` needs a rebuilt layer too,
@@ -607,6 +607,10 @@ apostrophe, so the layer carries both keys: `з'ява`, `з’ява` and `зʼ
 all find their entry. A word in single typographic quotes (`‘слова’`)
 keeps the closing `’` in its key, finds no entry and stays with the model,
 as on a bundle without the layer.
+
+This table and the homograph-layer table below are the paired runs of each
+layer's build. `benchmarks/RESULTS.md` has the scores of the shipped bundle,
+which can differ in the third digit.
 
 On the five Belarusian evaluation sets of `benchmarks/run.py` (ser9, two
 onnxruntime threads, the harness's bootstrap over rows and exact McNemar on
@@ -1130,7 +1134,7 @@ mark at all.
 | **Yo-homograph (все/всё) disambiguation** | Yes | ru only | N/A | No |
 | **ONNX inference** | 4 models | 1 model (2 for ru) | None | 2 graphs, autoregressive |
 | **Download size** | 500.6 MB | 48.3 MB (ru), 9.5 MB (uk), 7.5 MB (be) | 10.1 MB (ru), 6.0 MB (be), 194.2 kB (uk) or less for the other languages | not measured |
-| **Cold-start latency** | High (4 sessions) | Low | Near-zero (ru about 15 s, 3.2M entries) | Low |
+| **Cold-start latency** | High (4 sessions) | Low | Near-zero (ru about 10 s, 3.2M entries) | Low |
 | **Per-sentence latency** | ~50-200 ms | ~2-10 ms | <1 ms | ~150 ms per 13-character window |
 | **Runtime deps** | onnxruntime, tokenizers | onnxruntime, numpy | numpy only | onnxruntime, numpy |
 | **OOV handling** | nn_accent (char-level) | n-gram generalisation | positional rule | char-level generation |
@@ -1176,15 +1180,13 @@ and 10.0% at 12 or more, mostly short generic phrases.
 
 ### Accuracy
 
-`benchmarks/RESULTS.md` scores `kubataba` on russtress, HomographResolutionEval
-and prose-accents. The two large sets (Wiktionary, ruslan-stressed) do not
-run it, because its cost grows with the square of the sentence length and
-those sets would take about 10 and 14 hours; their tables say so. On the
+`benchmarks/RESULTS.md` scores `kubataba` on every Russian set. On the
 11124 russtress targets `kubataba` scores 0.888, `silero` 0.944 and
-`ruaccent` 0.947 (McNemar p = 7e-91 and p = 3e-105). On prose-accents it
-scores 0.968, above every other model, but that set is cut from the corpus
-it was trained on, so the number is agreement with its own training labels.
-On HomographResolutionEval it scores 0.583.
+`ruaccent` 0.947 (McNemar p = 6e-93 and p = 9e-106). On the Wiktionary
+sentences it scores 0.936, and on ruslan-stressed (SILVER) 0.926. On
+prose-accents it scores 0.968, above every other model, but that set is cut
+from the corpus it was trained on, so the number is agreement with its own
+training labels. On HomographResolutionEval it scores 0.583.
 
 ### Runtime
 

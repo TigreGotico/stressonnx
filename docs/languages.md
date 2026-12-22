@@ -81,7 +81,7 @@ type it as е, so restoring ё and placing stress are the same problem.
   все/всё included, from a short context window. **0.944** (homographs
   0.753).
 - `simple` (dictionary path, `model="simple"`): 3,167,126 entries, every
-  form of the RUAccent pronunciation dictionary with one reading. **0.871**.
+  form of the RUAccent pronunciation dictionary with one reading. **0.872**.
   Homographs have no entry, so `simple` leaves them unmarked (0.000 on the
   russtress homographs; the 0.007 on Wiktionary comes from hyphenated forms
   such as что́-либо). The vocabulary loads in about 4 s and holds about 510 MB of
@@ -111,7 +111,7 @@ enough to make synthesis sound wrong or say the wrong word.
 **What stressonnx does.** `silero` neural model (default) with a
 dictionary layer from ukrainian-word-stress (see `models.md`). On
 crowdsourced UD-treebank gold, scored by `benchmarks/run.py`, it measures
-**0.843**, the weakest neural model in the library. `model="simple"` adds a 49,809-word dictionary path built
+**0.844**, the weakest neural model in the library. `model="simple"` adds a 49,809-word dictionary path built
 from stress-marked English-Wiktionary headwords, rule `none` (free stress,
 so no positional guess is defensible).
 
