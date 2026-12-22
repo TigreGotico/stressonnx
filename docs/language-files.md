@@ -94,7 +94,7 @@ path = spec and spec.origin and Path(spec.origin).with_name("language_table.json
 table = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else None
 ```
 
-Releases up to 0.0.3a91 do not have the file. A package that depends on stressonnx puts a later release in its version floor.
+`CHANGELOG.md` names the first release that has the file, under "a language table that other packages read as data". A package that depends on stressonnx puts that release in its version floor.
 
 A package that must answer when stressonnx is not installed ships its own copy of `language_table.json`. In its test environment it installs stressonnx, and one test compares the copy with the file of stressonnx. The test fails when a stressonnx release changes the table, and the copy then needs an update.
 
