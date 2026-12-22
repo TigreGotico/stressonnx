@@ -43,8 +43,9 @@ def test_no_model_gives_the_shifted_stress_of_na_bereg(model):
     assert stress("на берег", "ru", model=model) != "на́ берег"
 
 
-@pytest.mark.xfail(strict=True, reason="#199: ruaccent marks a lone о")
 def test_ruaccent_leaves_a_lone_o_unmarked():
+    # The preposition о has no stress (Русская грамматика 1980, §137);
+    # #199 tracked the dictionary entry that marked it.
     assert stress("о", "ru", model="ruaccent") == "о"
 
 

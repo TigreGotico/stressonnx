@@ -77,6 +77,27 @@ def test_sentence_words_carry_one_mark_each(accents, text, expected):
     assert all(tok.count(STRESS_TOKEN) <= 1 for tok in out.split())
 
 
+@pytest.mark.parametrize("text,expected", [
+    ("думаю о доме", "ду́маю о до́ме"),
+    ("кот на не дом", "кот на не дом"),
+    ("бок о бок", "бок о́ бок"),
+])
+def test_preposition_o_and_other_one_vowel_words(text, expected):
+    """One-vowel words stay unmarked; о keeps its stress in one idiom.
+
+    The preposition о has no stress of its own: Русская грамматика 1980,
+    §137 («служебные слова чаще не имеют ударения»), via
+    https://slovari.ru/default.aspx?p=5315&0a0=1748, and the usage notes of
+    en.wiktionary «о» (Russian): "usually unstressed except in the idiom
+    бок о́ бок", https://en.wiktionary.org/wiki/о#Russian. "кот на не дом"
+    is the one-vowel contract of docs/contracts.md (ruaccent marks no
+    one-vowel word). The idiom row follows ru.wiktionary «бок о бок»
+    (бок о́ бок, МФА [ˈbok ˈo‿bək]),
+    https://ru.wiktionary.org/wiki/бок_о_бок.
+    """
+    assert stress(text, "ru", model="ruaccent") == expected
+
+
 def test_dictionary_compound_keeps_its_dictionary_mark(stressor, accents):
     # the dictionary holds one mark for this compound; the character model
     # is not consulted
