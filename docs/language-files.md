@@ -66,9 +66,15 @@ Every file has these keys.
 `stressonnx/language_table.json` gives another package the supported languages and the vowels without an import of stressonnx. `export/build_language_table.py` writes it from the language files and from `SCRIPT_VOWELS`.
 
 - `languages`: tag → `lang`, the tag that `resolve_lang` returns, and `script`, the ISO 15924 code. Each language has one entry with its script subtag (`ru-Cyrl`) and, when its tag has no script subtag, one entry without it (`ru`). A language with a syllabic consonant also has `syllabic`: Macedonian has `р`.
-- `vowels`: ISO 15924 code → the letters of `SCRIPT_VOWELS`, the vowels of all the languages of that script together. One language does not use them all: `ў` is a vowel in Uzbek and a consonant in Belarusian.
+- `vowels`: ISO 15924 code → the letters of `SCRIPT_VOWELS`: the vowels of all the languages of that script, and vowels of loanwords such as `é`. One language does not use them all: `ў` is a vowel in Uzbek and a consonant in Belarusian.
 
-stressonnx puts a stress mark after a letter of `vowels` or after a `syllabic` letter of the language (`цр́ква`).
+All the letters are lowercase. To test whether a U+0301 in the output of stressonnx is a stress mark:
+
+1. Find the last character before it that is not a combining mark.
+2. Take the first code point of the lowercase form of that character (`İ` gives `i`).
+3. If `vowels` of the script or `syllabic` of the language has it, the U+0301 is a stress mark, as in `КРО́ВЬ` and `цр́ква`. If not, it is a part of the spelling, as in a decomposed `ѓ`.
+
+stressonnx also keeps a mark that the input already has. That mark can be after another letter, as in the Slovene `vŕh`.
 
 To resolve a BCP-47 tag as `resolve_lang` does:
 
@@ -84,17 +90,17 @@ from importlib.util import find_spec
 from pathlib import Path
 
 spec = find_spec("stressonnx")
-path = spec and Path(spec.origin).with_name("language_table.json")
+path = spec and spec.origin and Path(spec.origin).with_name("language_table.json")
 table = json.loads(path.read_text(encoding="utf-8")) if path and path.is_file() else None
 ```
 
 Releases up to 0.0.3a91 do not have the file. A package that depends on stressonnx puts a later release in its version floor.
 
-A package that must answer without stressonnx cannot read a file from its wheel. Such a package ships a copy of `language_table.json`. In its test environment it installs stressonnx, and one test compares the copy with `stressonnx.langs.table()`.
+A package that must answer when stressonnx is not installed ships its own copy of `language_table.json`. In its test environment it installs stressonnx, and one test compares the copy with the file of stressonnx. The test fails when a stressonnx release changes the table, and the copy then needs an update.
 
 ## Rules for a change
 
-- A new language, or a change to `script` or to `SCRIPT_VOWELS`, needs a new language table: run `python export/build_language_table.py`. `tests/test_language_table.py` fails until you do.
+- A new or removed language, or a change to `script`, `syllabic` or `SCRIPT_VOWELS`, needs a new language table: run `python export/build_language_table.py` with an editable install of this repository (`uv pip install -e .`). `tests/test_language_table.py` fails until you do.
 - A change to `accuracy` must match the russtress row of `benchmarks/results.json`, or `tests/test_model_selection.py` fails.
 - A new rule name needs a function in `OOV_RULES` with its source in the docstring.
 - A new folder in `hf` needs an upload to the model repository and a change of `HF_REPO_REVISION`. See [Add a language](adding-a-language.md).

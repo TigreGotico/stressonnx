@@ -61,6 +61,11 @@ def test_every_language_has_its_script_and_its_vowels():
         assert set(vowels[entry["script"]]) == SCRIPT_VOWELS[script]
 
 
+def test_the_vowels_of_each_language_are_in_the_vowels_of_its_script():
+    for tag, spec in load_languages().items():
+        assert set(spec["vowels"]) <= set(table()["vowels"][table()["languages"][tag]["script"]]), tag
+
+
 def test_a_syllabic_consonant_is_in_the_rows_of_its_language():
     rows = table()["languages"].values()
     assert {(row["lang"], row["syllabic"]) for row in rows if "syllabic" in row} == {
@@ -78,11 +83,13 @@ def documented_code():
     return re.search(r"```python\n(import json\n.*?)```", page, re.S)[1]
 
 
-@pytest.mark.parametrize("package, answer", [(None, None), ("old", None), ("new", {"lang": "ru", "script": "Cyrl"})])
+@pytest.mark.parametrize("package, answer", [
+    (None, None), ("directory", None), ("old", None), ("new", {"lang": "ru", "script": "Cyrl"})])
 def test_the_documented_code_reads_the_file_without_an_import(tmp_path, package, answer):
-    """No stressonnx, a release without the file, and a release with it."""
+    """No stressonnx, a plain directory of that name, a release without the file, and a release with it."""
     if package:
         (tmp_path / "stressonnx").mkdir()
+    if package in ("old", "new"):
         (tmp_path / "stressonnx" / "__init__.py").write_text("raise ImportError('imported')")
     if package == "new":
         (tmp_path / "stressonnx" / "language_table.json").write_text(json.dumps(table()), encoding="utf-8")

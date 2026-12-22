@@ -77,9 +77,9 @@ def table() -> dict:
     ``languages`` maps each tag, with and without its script subtag, to its
     ``lang`` (the tag that :func:`resolve_lang` returns) and its ISO 15924
     ``script``.  A language with a syllabic consonant also has ``syllabic``
-    (Macedonian р).  ``vowels`` maps each script to the vowels of all its
-    languages together.  A stress mark follows one of these vowels or a
-    ``syllabic`` letter of the language.
+    (Macedonian р).  ``vowels`` maps each script to the lowercase vowels of
+    all its languages and of loanwords.  docs/language-files.md tells how to
+    find a stress mark with them.
     """
     path = resources.files("stressonnx") / "language_table.json"
     return json.loads(path.read_text(encoding="utf-8"))
