@@ -32,7 +32,7 @@ Full accuracy numbers, not just relative quality claims, live in
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/ru-models-dark.svg">
-  <img alt="ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.871 is the lowest." src="img/ru-models.svg">
+  <img alt="ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.872 is the lowest." src="img/ru-models.svg">
 </picture>
 
 `img/plot_ru_models.py` makes this figure from `benchmarks/RESULTS.md`.
@@ -56,21 +56,21 @@ Full accuracy numbers, not just relative quality claims, live in
 
 The rows are the russtress gold set (11124 targets; homograph accuracy on
 the 724 targets in the RUAccent omograph roster). On Russian, `ruaccent`
-and `silero` differ by 0.003 in plain accuracy (exact McNemar p = 0.047);
+and `silero` differ by 0.003 in plain accuracy (exact McNemar p = 0.075);
 `ruaccent` is more accurate on the homograph targets. On the Wiktionary
 example sentences (137221 targets) `silero` scores 0.985 against
 `ruaccent`'s 0.976 (p = 1e-104), and `ruaccent` keeps the higher homograph
 accuracy (0.926 against 0.908). Its larger download gives homograph
 resolution from a wider context. The default, `ruaccent-silero`, has the
 highest score on both gold sets (0.951 and 0.990); its int8 variant ties
-with it (McNemar p = 0.307 and 0.786). `stressrnn` is below `ruaccent` and
-`silero` (McNemar p = 7e-106 against `ruaccent`, p = 6e-90 against
+with it (McNemar p = 0.664 and 0.786). `stressrnn` is below `ruaccent` and
+`silero` (McNemar p = 2e-106 against `ruaccent`, p = 5e-91 against
 `silero`), and the russtress file is the
 corpus the StressRNN BiLSTM was trained on, so its number is optimistic.
 For Belarusian, `silero` (neural, the default) is substantially more
 accurate than `model="simple"` (vocabulary lookup). For Ukrainian,
-`uk-accentor` scores 0.795 (95% CI 0.788 to 0.802) against `silero`'s 0.843
-(0.837 to 0.850) on the same 12 252 russtress targets, McNemar p = 7e-63,
+`uk-accentor` scores 0.795 (95% CI 0.788 to 0.802) against `silero`'s 0.844
+(0.837 to 0.850) on the same 12 252 russtress targets, McNemar p = 2e-63,
 with `benchmarks/run.py` scoring (a hit marks exactly the gold vowel and no
 other; `uk-accentor` writes two marks on some words). The russtress rows
 carry labels from the same lineage as its training data (see the
@@ -350,7 +350,7 @@ rows are in `benchmarks/RESULTS.md`):
 
 | set | targets | ruaccent | silero | ruaccent-silero | vs ruaccent (only right / ruaccent only right / p) | vs silero |
 |-----|---------|----------|--------|-----------------|------|------|
-| russtress | 11124 | 0.947 | 0.944 | 0.951 | 46 / 0 / 3e-14 | 179 / 97 / 9e-07 |
+| russtress | 11124 | 0.947 | 0.944 | 0.951 | 45 / 0 / 6e-14 | 174 / 97 / 3e-06 |
 | wiktionary | 137221 | 0.976 | 0.985 | 0.990 | 1893 / 0 / < 1e-300 | 1234 / 615 / 1e-47 |
 
 On russtress the homograph accuracy is that of `ruaccent` (0.833),
@@ -527,7 +527,7 @@ The stored stress is an index into the key, and the runtime maps it onto the
 token as written. A quote, a soft hyphen or a missing apostrophe therefore
 keeps the mark on the same letter.
 
-With the layer, `silero` scores 0.843 on the russtress Ukrainian gold and
+With the layer, `silero` scores 0.844 on the russtress Ukrainian gold and
 0.905 on the Wiktionary example sentences (`benchmarks/RESULTS.md`).
 `export/build_uk_word_stress_vocab.py` rebuilds the layer from the pinned
 upstream release. A rebuilt `accentor.onnx` needs a rebuilt layer too,

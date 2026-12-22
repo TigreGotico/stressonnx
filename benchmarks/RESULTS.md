@@ -1,3 +1,6 @@
+The `ms/row` and `cold load` values in the scoreboard come from a loaded shared
+host. They are no basis for a speed comparison.
+
 <!-- run.py:begin -->
 # Benchmark scoreboard
 
