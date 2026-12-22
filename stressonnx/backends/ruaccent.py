@@ -90,6 +90,10 @@ _DELETED_WHITESPACE = str.maketrans(dict.fromkeys("\x0b\x0c\x1c\x1d\x1e\x1f\x85"
 # Position limit of the BERT-family models.
 _MAX_TOKENS = 512
 
+# Longest word the char-level accent model takes: its RoFormer has 60
+# positions, and a word of n characters is n + 2 tokens (BOS and EOS).
+_ACCENT_MAX_CHARS = 58
+
 # Words on each side of a homograph that the omograph model sees.  The
 # window keeps its full size (2 * this + 1 words) near the ends of a
 # sentence, so a sentence of up to that many words is scored whole.
@@ -444,8 +448,13 @@ class RuAccentStressor(MarkingModel):
         ]
 
     def _put_accent(self, word: str) -> str:
-        """Accentuate a single word with the char-level RoFormer model."""
+        """Accentuate a single word with the char-level RoFormer model.
+
+        A word past the model's position limit is returned unmarked.
+        """
         lower = word.lower()
+        if len(lower) > _ACCENT_MAX_CHARS:
+            return word
         # BOS=2, EOS=3, UNK=1
         ids = [2] + [self._char_vocab.get(c, 1) for c in lower] + [3]
         input_ids = np.array([ids], dtype=np.int64)
