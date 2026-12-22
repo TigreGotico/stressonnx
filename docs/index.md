@@ -10,10 +10,7 @@ see: agents.md for the repo layout, the test command and the traps
 
 stressonnx marks the stressed vowel of each word, so that a text-to-speech front end can pronounce text whose spelling does not show stress.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/gold-accuracy-dark.svg">
-  <img alt="Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764, mk 0.347, sl 0.038; be homographs 0.543." src="img/gold-accuracy.svg">
-</picture>
+![Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764, mk 0.347, sl 0.038. Belarusian homographs: 0.543.](img/gold-accuracy.png)
 
 `img/plot_gold.py` makes this figure from `benchmarks/RESULTS.md`. hy, bg, mk and sl are scored with the `simple` model. The [language table](supported-languages.md#languages) shows which languages have no human-labelled test set, and which languages are not supported.
 

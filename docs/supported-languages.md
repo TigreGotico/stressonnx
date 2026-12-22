@@ -14,10 +14,7 @@ This page lists the languages that stressonnx supports and the models that serve
 
 A call with a tag that is "not supported" raises `UnsupportedLanguageError`, with `fallback=True` too. A tag with a region reads the data of its language: `ru-RU` reads `ru`.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/gold-accuracy-dark.svg">
-  <img alt="Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764, mk 0.347, sl 0.038; be homographs 0.543." src="img/gold-accuracy.svg">
-</picture>
+![Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764, mk 0.347, sl 0.038. Belarusian homographs: 0.543.](img/gold-accuracy.png)
 
 `img/plot_gold.py` makes this figure from `benchmarks/RESULTS.md`.
 
