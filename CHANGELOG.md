@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.0.3a92](https://github.com/TigreGotico/stressonnx/tree/0.0.3a92) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a91...0.0.3a92)
+
+**Merged pull requests:**
+
+- test: remove the debug scan from the long-word tests [\#234](https://github.com/TigreGotico/stressonnx/pull/234) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+- fix: keep Russian preposition о unstressed [\#233](https://github.com/TigreGotico/stressonnx/pull/233) ([Miii18](https://github.com/Miii18))
+- ruaccent: leave words past the accent model's 60 positions unmarked \(\#215\) [\#232](https://github.com/TigreGotico/stressonnx/pull/232) ([NartanNaik](https://github.com/NartanNaik))
+- docs\(benchmarks\): re-run all 17 sets at ae74db3 [\#227](https://github.com/TigreGotico/stressonnx/pull/227) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a91](https://github.com/TigreGotico/stressonnx/tree/0.0.3a91) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a90...0.0.3a91)
@@ -360,17 +371,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a45...0.0.3a46)
 
-**Merged pull requests:**
-
-- docs: plot nits for the ru models and gold accuracy figures [\#104](https://github.com/TigreGotico/stressonnx/pull/104) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.0.3a45](https://github.com/TigreGotico/stressonnx/tree/0.0.3a45) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a44...0.0.3a45)
-
-**Merged pull requests:**
-
-- docs: SVG plots from RESULTS.md, index quickstart, page footers [\#101](https://github.com/TigreGotico/stressonnx/pull/101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a44](https://github.com/TigreGotico/stressonnx/tree/0.0.3a44) (2026-11-25)
 
