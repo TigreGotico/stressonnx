@@ -1,5 +1,6 @@
 """Tests for the benchmark scorer.  Run: ``pytest benchmarks/test_scoring.py``."""
 import gzip
+import hashlib
 import json
 import sys
 from collections import Counter
@@ -254,6 +255,17 @@ def test_bulgarian_run_scores_the_hard_sign_as_a_vowel(tmp_path):
     (target,) = [t for r in rows for t in r["targets"] if t["word"] == "държава"]
     assert (target["gold"], target["pred"], target["hit"]) == (1, [1], True)
     assert result["models"]["fixed"]["correct"] == 1
+
+
+@pytest.mark.xfail(strict=True, reason="TigreGotico/stressonnx#228")
+def test_summary_file_records_the_dataset_revision(tmp_path):
+    from gold import rbe_bulgarian, sets_for
+    from run import run_set
+    (evs,) = sets_for("bg", ["rbe"])
+    run_set(evs, {"none": lambda: (lambda text: text, 0.0, None)}, None, ("none", dict, ()), tmp_path, 1, {})
+    summary = json.loads((tmp_path / "bg__rbe.summary.json").read_text(encoding="utf-8"))
+    digest = hashlib.sha256(rbe_bulgarian.DATA.read_bytes()).hexdigest()
+    assert summary["revision"] == f"sha256:{digest}"
 
 
 def test_a_latin_vowel_with_an_acute_is_a_mark():
