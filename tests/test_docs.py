@@ -37,6 +37,7 @@ SCORES = {
         ("be", "russtress", "silero", "acc"), ("be", "zascienak", "silero", "acc"),
         ("uk", "russtress", "silero", "acc"), ("uk", "wiktionary", "silero", "acc"),
         ("hy", "jipa", "simple", "acc"), ("bg", "rbe", "simple", "acc"),
+        ("mk", "pravopis", "simple", "acc"), ("sl", "sloleks", "simple", "acc"),
         ("be", "homographs-10x10", "silero", "acc")],
     ("supported-languages.md", "| `ruaccent` |"): [
         ("ru", "russtress", "ruaccent", "acc"), ("ru", "russtress", "ruaccent", "homo")],

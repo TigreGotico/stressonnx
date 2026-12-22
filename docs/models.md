@@ -30,10 +30,7 @@ Full accuracy numbers, not just relative quality claims, live in
 [`../benchmarks/RESULTS.md`](../benchmarks/RESULTS.md), reproducible with
 `python benchmarks/run.py`. Headline results:
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/ru-models-dark.svg">
-  <img alt="ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.871 is the lowest." src="img/ru-models.svg">
-</picture>
+![ru russtress word accuracy: ruaccent-silero 0.951 is the highest; simple 0.871 is the lowest.](img/ru-models.png)
 
 `img/plot_ru_models.py` makes this figure from `benchmarks/RESULTS.md`.
 
