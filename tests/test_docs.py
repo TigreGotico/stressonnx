@@ -10,6 +10,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "docs"))
+import language_table  # noqa: E402
+
 DOCS = sorted([ROOT / "README.md", *(ROOT / "docs").glob("*.md")])
 #: `expr  # 'value'`: an example line whose comment is the repr of its result
 EXAMPLE = re.compile(r"^(?P<expr>\S.*?)\s+#\s+(?P<want>(['\"\[(]).*?\3|\[.*?\]|\(.*?\)|-?\d+|None|True|False)(\s|$)")
@@ -32,12 +35,13 @@ def test_figure_data_matches_the_result_file(script, tmp_path):
 SCORE = r"(?<![\d.])0\.\d{3}(?!\d)"
 #: Each score on a docs line, in the order it appears, as (lang, set, model, column) of RESULTS.md.
 SCORES = {
-    ("index.md", "Default-model word accuracy"): [
+    **dict.fromkeys(((page, "Default-model word accuracy") for page in ("index.md", "supported-languages.md")), [
         ("ru", "russtress", "ruaccent-silero", "acc"), ("ru", "wiktionary", "ruaccent-silero", "acc"),
         ("be", "russtress", "silero", "acc"), ("be", "zascienak", "silero", "acc"),
         ("uk", "russtress", "silero", "acc"), ("uk", "wiktionary", "silero", "acc"),
         ("hy", "jipa", "simple", "acc"), ("bg", "rbe", "simple", "acc"),
-        ("be", "homographs-10x10", "silero", "acc")],
+        ("mk", "pravopis", "simple", "acc"), ("sl", "sloleks", "simple", "acc"),
+        ("be", "homographs-10x10", "silero", "acc")]),
     ("supported-languages.md", "| `ruaccent` |"): [
         ("ru", "russtress", "ruaccent", "acc"), ("ru", "russtress", "ruaccent", "homo")],
     ("supported-languages.md", "| `ruaccent-int8`"): [
@@ -92,17 +96,22 @@ def _results_cells():
     return cells
 
 
+def _hand_written_lines(page):
+    """The lines of a docs page without the table that docs/language_table.py writes."""
+    return language_table.BLOCK.sub("", (ROOT / "docs" / page).read_text(encoding="utf-8")).splitlines()
+
+
 def test_each_docs_score_is_its_results_cell():
     cells = _results_cells()
     for (page, marker), keys in SCORES.items():
-        (line,) = [x for x in (ROOT / "docs" / page).read_text(encoding="utf-8").splitlines() if marker in x]
+        (line,) = [x for x in _hand_written_lines(page) if marker in x]
         got = re.findall(SCORE, line)
         assert got == [cells[k] for k in keys], f"docs/{page} {marker!r}: {got} against RESULTS.md"
 
 
 def test_every_docs_score_is_mapped():
     for page in ("index.md", "supported-languages.md"):
-        lines = (ROOT / "docs" / page).read_text(encoding="utf-8").splitlines()
+        lines = _hand_written_lines(page)
         mapped = {x for x in lines for p, marker in SCORES if p == page and marker in x}
         unmapped = [x[:60] for x in lines if re.search(SCORE, x) and x not in mapped]
         assert not unmapped, f"docs/{page}: add these lines to SCORES: {unmapped}"
@@ -183,3 +192,17 @@ def test_every_download_size_in_the_docs_is_in_model_sizes_json():
                 if "download" in clause.lower():
                     for size in re.findall(r"\d+(?:\.\d+)? [kMG]B", clause):
                         assert size in known, f"{page.name}: {size} is not in model_sizes.json: {clause[:80]}"
+
+
+def test_language_table_is_the_script_output():
+    page = language_table.PAGE.read_text(encoding="utf-8")
+    assert language_table.BLOCK.findall(page) == [language_table.table()], "run python docs/language_table.py"
+
+
+def test_a_language_the_table_calls_unsupported_raises():
+    from stressonnx import UnsupportedLanguageError, stress
+    rows = [[c.strip(" `") for c in line.split("|")[1:-1]] for line in language_table.table().splitlines()[2:]]
+    assert [r[0] for r in rows[:len(language_table.LEADERS)]] == list(language_table.LEADERS)
+    for tag in [r[0] for r in rows if r[2] == "not supported"]:
+        with pytest.raises(UnsupportedLanguageError):
+            stress("a", tag, fallback=True)

@@ -12,10 +12,10 @@ stressonnx marks the stressed vowel of each word, so that a text-to-speech front
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/gold-accuracy-dark.svg">
-  <img alt="Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764; be homographs 0.543." src="img/gold-accuracy.svg">
+  <img alt="Default-model word accuracy on human-labelled sets: ru 0.951 and 0.990, be 0.924 to 0.977, uk 0.843 and 0.905, hy 0.935, bg 0.764, mk 0.347, sl 0.038; be homographs 0.543." src="img/gold-accuracy.svg">
 </picture>
 
-`img/plot_gold.py` makes this figure from `benchmarks/RESULTS.md`. hy and bg are scored with the `simple` model. The 21 other `simple` languages have no human-labelled test set.
+`img/plot_gold.py` makes this figure from `benchmarks/RESULTS.md`. hy, bg, mk and sl are scored with the `simple` model. The [language table](supported-languages.md#languages) shows which languages have no human-labelled test set, and which languages are not supported.
 
 ## Quickstart
 
@@ -56,7 +56,6 @@ The output is the combining acute accent (U+0301) after the stressed vowel. The 
 - Most `simple` languages have no human-labelled test set (#98).
 - No model separates a function word from a content word. See [Output contracts](contracts.md).
 - `ruaccent` marks a lone `о` when it is the whole input (#199).
-- `stressrnn` adds marks to a word that has a `+` mark (#201).
 - The scores come from regression sets. Some sets share a source with the training data of a model (for example, russtress and `stressrnn`), so those scores are optimistic. No set is held out from development.
 
 ## Related projects
