@@ -47,11 +47,10 @@ silver sets. Read its label-tier note before quoting absolutes. Defaults per
 language: `ru → ruaccent-silero`, `uk/be → silero`, everything else → `simple`.
 `kubataba` is reached only with `model="kubataba"`: on russtress it is
 below `ruaccent` and `silero` (McNemar p = 6e-93 against `silero`, p = 9e-106
-against `ruaccent`) and took about 1.1 s per row in the scoreboard run (two
-onnxruntime threads on a shared host), so no default, `prefer=` strategy or
+against `ruaccent`) and took about 1.1 s per row in the scoreboard run (one
+onnxruntime thread per session), so no default, `prefer=` strategy or
 fallback picks it. On the Wiktionary sentences it scores 0.936 at about
-0.3 s per row. The scoreboard does not run it on ruslan-stressed and says so
-in that table. Its port is
+1.0 s per row. Its port is
 byte-identical to the upstream torch model on 1011 inputs.
 
 Models are hosted on

@@ -302,6 +302,21 @@
  {
   "lang": "ru",
   "set": "wiktionary",
+  "model": "kubataba",
+  "source": "https://kaikki.org/dictionary/Russian/",
+  "license": "CC-BY-SA",
+  "homographs_only": false,
+  "targets": 137221,
+  "correct": 128477,
+  "accuracy": 0.9363,
+  "ci95": [
+   0.9349,
+   0.9377
+  ]
+ },
+ {
+  "lang": "ru",
+  "set": "wiktionary",
   "model": "ruaccent",
   "source": "https://kaikki.org/dictionary/Russian/",
   "license": "CC-BY-SA",

@@ -1176,15 +1176,13 @@ and 10.0% at 12 or more, mostly short generic phrases.
 
 ### Accuracy
 
-`benchmarks/RESULTS.md` scores `kubataba` on russtress, HomographResolutionEval
-and prose-accents. The two large sets (Wiktionary, ruslan-stressed) do not
-run it, because its cost grows with the square of the sentence length and
-those sets would take about 10 and 14 hours; their tables say so. On the
+`benchmarks/RESULTS.md` scores `kubataba` on every Russian set. On the
 11124 russtress targets `kubataba` scores 0.888, `silero` 0.944 and
-`ruaccent` 0.947 (McNemar p = 7e-91 and p = 3e-105). On prose-accents it
-scores 0.968, above every other model, but that set is cut from the corpus
-it was trained on, so the number is agreement with its own training labels.
-On HomographResolutionEval it scores 0.583.
+`ruaccent` 0.947 (McNemar p = 6e-93 and p = 9e-106). On the Wiktionary
+sentences it scores 0.936, and on ruslan-stressed (SILVER) 0.926. On
+prose-accents it scores 0.968, above every other model, but that set is cut
+from the corpus it was trained on, so the number is agreement with its own
+training labels. On HomographResolutionEval it scores 0.583.
 
 ### Runtime
 
