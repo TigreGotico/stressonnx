@@ -74,7 +74,7 @@ All the letters are lowercase. To test whether a U+0301 in the output of stresso
 2. Take the first code point of the lowercase form of that character (`İ` gives `i`).
 3. If `vowels` of the script or `syllabic` of the language has it, the U+0301 is a stress mark, as in `КРО́ВЬ` and `цр́ква`. If not, it is a part of the spelling, as in a decomposed `ѓ`.
 
-stressonnx also keeps a mark that the input already has. That mark can be after another letter, as in the Slovene `vŕh`.
+stressonnx also keeps a U+0301 that the input already has. The three steps do not tell such a mark from one that stressonnx added. When step 3 does not find the letter, the answer is spelling, as for the Slovene `vŕh` written with `r` and U+0301. When step 3 finds the letter, the answer is a stress mark, also when the mark is spelling: for `café` written with `e` and U+0301, a package that removes stress marks writes `cafe`.
 
 To resolve a BCP-47 tag as `resolve_lang` does:
 

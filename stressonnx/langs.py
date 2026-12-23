@@ -74,9 +74,11 @@ _ISO_15924 = {
 def table() -> dict:
     """The contents of ``stressonnx/language_table.json``, the language data for other packages.
 
-    ``languages`` maps each tag, with and without its script subtag, to its
-    ``lang`` (the tag that :func:`resolve_lang` returns) and its ISO 15924
-    ``script``.  A language with a syllabic consonant also has ``syllabic``
+    ``languages`` maps a tag to its ``lang`` (the tag that
+    :func:`resolve_lang` returns) and its ISO 15924 ``script``.  Each language
+    has an entry with its script subtag (``ru-Cyrl``).  It also has one without
+    it (``ru``), except Azerbaijani and Uzbek: a bare ``az`` or ``uz`` does not
+    name one script.  A language with a syllabic consonant also has ``syllabic``
     (Macedonian р).  ``vowels`` maps each script to the lowercase vowels of
     all its languages and of loanwords.  docs/language-files.md tells how to
     find a stress mark with them.
