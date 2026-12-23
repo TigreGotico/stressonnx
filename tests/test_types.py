@@ -7,30 +7,28 @@ import pytest
 # ---------------------------------------------------------------------------
 
 def test_model_entry_importable():
-    from stressonnx import ModelEntry
+    from stressonnx.registry import ModelEntry
     assert ModelEntry is not None
 
 
 def test_model_entry_fields():
-    from stressonnx import ModelEntry, Script
+    from stressonnx.registry import ModelEntry, Script
     e = ModelEntry(
         langs=frozenset({"ru"}),
         family="test",
-        hf_subdir="test_sub",
         description="A test entry",
         input_scripts=frozenset({Script.CYRILLIC}),
     )
     assert e.langs == frozenset({"ru"})
     assert e.family == "test"
-    assert e.hf_subdir == "test_sub"
     assert e.description == "A test entry"
     assert e.input_scripts == frozenset({Script.CYRILLIC})
 
 
 def test_model_entry_frozen():
-    from stressonnx import ModelEntry, Script
+    from stressonnx.registry import ModelEntry, Script
     e = ModelEntry(
-        langs=frozenset({"ru"}), family="test", hf_subdir=None, description="",
+        langs=frozenset({"ru"}), family="test", description="",
         input_scripts=frozenset({Script.CYRILLIC}),
     )
     with pytest.raises(Exception):   # FrozenInstanceError
@@ -55,15 +53,9 @@ def test_model_entry_description_nonempty():
         assert entry.description, f"{model_id} entry has empty description"
 
 
-def test_model_entry_registry_all_have_hf_subdir_or_none():
-    from stressonnx import MODEL_REGISTRY
-    for model_id, entry in MODEL_REGISTRY.items():
-        assert entry.hf_subdir is None or isinstance(entry.hf_subdir, str)
-
-
 def test_model_entry_equality():
-    from stressonnx import ModelEntry, Script
-    kw = dict(langs=frozenset({"ru"}), family="f", hf_subdir=None, description="d",
+    from stressonnx.registry import ModelEntry, Script
+    kw = dict(langs=frozenset({"ru"}), family="f", description="d",
               input_scripts=frozenset({Script.CYRILLIC}))
     assert ModelEntry(**kw) == ModelEntry(**kw)
 
@@ -73,28 +65,37 @@ def test_model_entry_equality():
 # ---------------------------------------------------------------------------
 
 def test_stressor_backend_importable():
-    from stressonnx import StressorBackend
+    from stressonnx.registry import StressorBackend
     assert StressorBackend is not None
 
 
 def test_make_stressor_returns_backend():
-    from stressonnx import make_stressor, StressorBackend
+    from stressonnx.stressor import make_stressor
+    from stressonnx.registry import StressorBackend
     s = make_stressor(model="simple", lang="kk")
     assert isinstance(s, StressorBackend)
 
 
-def test_custom_callable_satisfies_protocol():
-    from stressonnx import StressorBackend
+def test_protocol_needs_the_offset_interface():
+    from stressonnx.registry import StressorBackend
 
-    class MyStressor:
+    class CallOnly:
         def __call__(self, text: str) -> str:
             return text
 
+    class MyStressor(CallOnly):
+        def mark_offsets(self, text: str) -> tuple[dict, list]:
+            return {}, []
+
+        def render(self, text: str, marks: dict, yo: list) -> str:
+            return text
+
+    assert not isinstance(CallOnly(), StressorBackend)
     assert isinstance(MyStressor(), StressorBackend)
 
 
 def test_non_callable_does_not_satisfy_protocol():
-    from stressonnx import StressorBackend
+    from stressonnx.registry import StressorBackend
 
     class NotAStressor:
         pass
@@ -103,12 +104,13 @@ def test_non_callable_does_not_satisfy_protocol():
 
 
 def test_factory_backends_satisfy_protocol():
-    from stressonnx import make_stressor, StressorBackend
+    from stressonnx.stressor import make_stressor
+    from stressonnx.registry import StressorBackend
     assert isinstance(make_stressor(lang="kk"), StressorBackend)
 
 
 def test_ruaccent_stressor_satisfies_protocol():
-    from stressonnx import RuAccentStressor, StressorBackend
+    from stressonnx.backends import RuAccentStressor
     assert isinstance(RuAccentStressor, type)
     # Protocol check on the instance (lazy — not loaded yet)
     # We can check the class satisfies __call__ structurally
@@ -124,7 +126,7 @@ def test_ruaccent_stressor_satisfies_protocol():
 # ---------------------------------------------------------------------------
 
 def test_script_enum_values():
-    from stressonnx import Script
+    from stressonnx.registry import Script
     assert Script.CYRILLIC == "cyrillic"
     assert Script.LATIN == "latin"
     assert Script.ARMENIAN == "armenian"
@@ -132,29 +134,33 @@ def test_script_enum_values():
 
 
 def test_script_is_str():
-    from stressonnx import Script
+    from stressonnx.registry import Script
     assert isinstance(Script.CYRILLIC, str)
 
 
 def test_lang_to_script_cyrillic():
-    from stressonnx import lang_to_script, Script
+    from stressonnx import lang_to_script
+    from stressonnx.registry import Script
     for lang in ("ru", "uk", "be", "kk", "tt"):
         assert lang_to_script(lang) == Script.CYRILLIC, lang
 
 
 def test_lang_to_script_latin():
-    from stressonnx import lang_to_script, Script
+    from stressonnx import lang_to_script
+    from stressonnx.registry import Script
     assert lang_to_script("az-Latn") == Script.LATIN
     assert lang_to_script("uz-Latn") == Script.LATIN
 
 
 def test_lang_to_script_armenian():
-    from stressonnx import lang_to_script, Script
+    from stressonnx import lang_to_script
+    from stressonnx.registry import Script
     assert lang_to_script("hy") == Script.ARMENIAN
 
 
 def test_lang_to_script_georgian():
-    from stressonnx import lang_to_script, Script
+    from stressonnx import lang_to_script
+    from stressonnx.registry import Script
     assert lang_to_script("ka") == Script.GEORGIAN
 
 
@@ -168,13 +174,15 @@ def test_lang_to_script_unknown():
 
 
 def test_lang_script_covers_all_langs():
-    from stressonnx import LANG_SCRIPT, ALL_LANGS
+    from stressonnx import ALL_LANGS
+    from stressonnx.registry import LANG_SCRIPT
     missing = ALL_LANGS - set(LANG_SCRIPT)
     assert not missing, f"LANG_SCRIPT missing entries for: {missing}"
 
 
 def test_model_entry_input_scripts_field():
-    from stressonnx import MODEL_REGISTRY, Script
+    from stressonnx import MODEL_REGISTRY
+    from stressonnx.registry import Script
     for name, entry in MODEL_REGISTRY.items():
         assert isinstance(entry.input_scripts, frozenset), name
         for s in entry.input_scripts:
@@ -194,7 +202,7 @@ def test_default_model_script_consistency():
 
 
 def test_lang_script_importable():
-    from stressonnx import LANG_SCRIPT, Script
+    from stressonnx.registry import LANG_SCRIPT, Script
     assert isinstance(LANG_SCRIPT, dict)
     assert all(isinstance(v, Script) for v in LANG_SCRIPT.values())
 
@@ -207,10 +215,3 @@ def test_all_exports_present():
     import stressonnx
     for name in stressonnx.__all__:
         assert hasattr(stressonnx, name), f"{name!r} in __all__ but not importable"
-
-
-def test_typed_api_in_all():
-    import stressonnx
-    for name in ("ModelEntry", "StressNotation", "StressorBackend",
-                 "Script", "lang_to_script", "LANG_SCRIPT"):
-        assert name in stressonnx.__all__, f"{name} missing from __all__"

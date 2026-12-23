@@ -4,18 +4,9 @@ The Script / lang_to_script / input_scripts triad is designed for phoonnx
 integration: phoonnx queries the writing system of a language before
 delegating text to stressonnx, avoiding script mismatches.
 """
-from stressonnx import (
-    MODEL_REGISTRY,
-    DEFAULT_MODEL,
-    LANG_SCRIPT,
-    ModelEntry,
-    Script,
-    StressNotation,
-    StressorBackend,
-    lang_to_script,
-    make_stressor,
-    stress,
-)
+from stressonnx import MODEL_REGISTRY, DEFAULT_MODEL, lang_to_script, stress
+from stressonnx.registry import ModelEntry, Script, StressNotation, StressorBackend
+from stressonnx.stressor import make_stressor
 
 # --- ModelEntry introspection -----------------------------------------------
 
@@ -74,16 +65,22 @@ for lang in ("kk", "uk"):
     assert isinstance(s, StressorBackend), f"make_stressor({lang!r}) not a StressorBackend"
     print(f"  make_stressor({lang!r}) → isinstance StressorBackend ✓")
 
-# Custom callable also satisfies it
+# A custom class with the three methods also satisfies it
 class MyCustomStressor:
     def __call__(self, text: str) -> str:
-        return text   # passthrough
+        return text
+
+    def mark_offsets(self, text: str) -> tuple[dict, list]:
+        return {}, []
+
+    def render(self, text: str, marks: dict, yo: list) -> str:
+        return text
 
 custom = MyCustomStressor()
 assert isinstance(custom, StressorBackend)
-print(f"  custom callable → isinstance StressorBackend ✓")
+print("  custom class → isinstance StressorBackend ✓")
 
 # factory-produced backends satisfy it
 s = make_stressor(model="simple", lang="kk")
 assert isinstance(s, StressorBackend)
-print(f"  Stressor(lang='kk') → isinstance StressorBackend ✓")
+print("  Stressor(lang='kk') → isinstance StressorBackend ✓")

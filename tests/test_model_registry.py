@@ -1,15 +1,8 @@
 """Tests for the model registry and model-selection API."""
 import pytest
-from stressonnx import (
-    MODEL_REGISTRY,
-    DEFAULT_MODEL,
-    make_stressor,
-    stress,
-    RUACCENT_LANGS,
-    MAIN_LANGS,
-    SIMPLE_LANGS,
-    ALL_LANGS,
-)
+from stressonnx import MODEL_REGISTRY, DEFAULT_MODEL, stress, ALL_LANGS
+from stressonnx.stressor import make_stressor
+from stressonnx.registry import RUACCENT_LANGS, SILERO_LANGS, SIMPLE_LANGS
 
 
 # ---------------------------------------------------------------------------
@@ -17,7 +10,10 @@ from stressonnx import (
 # ---------------------------------------------------------------------------
 
 def test_registry_keys():
-    assert set(MODEL_REGISTRY.keys()) == {"ruaccent", "silero", "simple"}
+    assert set(MODEL_REGISTRY.keys()) == {
+        "ruaccent", "ruaccent-int8", "ruaccent-big-poetry", "ruaccent-silero",
+        "ruaccent-silero-int8", "silero", "simple", "kubataba", "stressrnn", "uk-accentor",
+    }
 
 
 def test_registry_families():
@@ -35,7 +31,7 @@ def test_default_model_covers_all_langs():
 
 
 def test_default_model_ru():
-    assert DEFAULT_MODEL["ru"] == "ruaccent"
+    assert DEFAULT_MODEL["ru"] == "ruaccent-silero"
 
 
 def test_default_model_ukr_bel():
@@ -44,7 +40,7 @@ def test_default_model_ukr_bel():
 
 
 def test_default_model_simple_langs():
-    for lang in SIMPLE_LANGS - MAIN_LANGS - RUACCENT_LANGS:
+    for lang in SIMPLE_LANGS - SILERO_LANGS - RUACCENT_LANGS:
         assert DEFAULT_MODEL[lang] == "simple"
 
 
@@ -89,9 +85,9 @@ def test_make_stressor_simple_returns_simple_stressor():
 
 
 def test_make_stressor_silero_returns_silero_stressor():
-    from stressonnx.backends.silero import _SileroStressor
+    from stressonnx.backends.silero import SileroStressor
     s = make_stressor(model="silero", lang="uk")
-    assert isinstance(s, _SileroStressor)
+    assert isinstance(s, SileroStressor)
 
 
 def test_make_stressor_ruaccent_returns_ruaccent_stressor():
@@ -108,9 +104,9 @@ def test_make_stressor_default_ru():
 
 
 def test_make_stressor_default_ukr():
-    from stressonnx.backends.silero import _SileroStressor
+    from stressonnx.backends.silero import SileroStressor
     s = make_stressor(lang="uk")
-    assert isinstance(s, _SileroStressor)
+    assert isinstance(s, SileroStressor)
 
 
 # ---------------------------------------------------------------------------
@@ -118,12 +114,10 @@ def test_make_stressor_default_ukr():
 # ---------------------------------------------------------------------------
 
 def test_default_model_for_lang():
-    from stressonnx import stress
-    assert stress("Алматы", "kk") == "Алматы́"
+    assert stress("Казан", "tt") == "Каза́н"
 
 
 def test_explicit_model_selection():
-    from stressonnx import stress
     assert stress("Привіт світ", "uk", model="silero") == "Приві́т сві́т"
     assert stress("красивый город", "ru", model="ruaccent") == "краси́вый го́род"
     assert stress("Прывітанне свет", "be", model="silero") == "Прывіта́нне све́т"
@@ -156,7 +150,7 @@ _LANG_SAMPLES = {
 
 @pytest.mark.parametrize("lang,text", list(_LANG_SAMPLES.items()))
 def test_all_simple_langs_via_stressor(lang, text):
-    from stressonnx import make_stressor
+    from stressonnx.stressor import make_stressor
     s = make_stressor(model="simple", lang=lang)
     result = s(text)
     assert isinstance(result, str)

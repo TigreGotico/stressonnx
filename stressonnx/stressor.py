@@ -1,7 +1,15 @@
 """make_stressor: the model-aware backend factory."""
-from stressonnx.backends import RuAccentStressor, _SileroStressor, SimpleStressor
+from stressonnx.backends import (
+    KubatabaStressor,
+    RuAccentStressor,
+    SileroStressor,
+    SimpleStressor,
+    StressRnnStressor,
+    UkAccentorStressor,
+)
 from stressonnx.registry import DEFAULT_MODEL, MODEL_REGISTRY
-from stressonnx.errors import UnsupportedLanguageError
+from stressonnx.errors import UnknownModelError, UnsupportedLanguageError
+from stressonnx.langs import resolve_lang
 
 
 def make_stressor(
@@ -9,33 +17,17 @@ def make_stressor(
     lang: str | None = None,
     cache_dir: str | None = None,
 ):
-    """Factory: return the appropriate stressor instance for *model* and *lang*.
+    """Return the backend for *model* and *lang*, a callable ``(str) -> str``.
 
-    Parameters
-    ----------
-    model:
-        Model-id string — one of ``"ruaccent"``, ``"silero"``, or ``"simple"``.
-        When *None*, the default model for *lang* is used (see
-        :data:`DEFAULT_MODEL`).
-    lang:
-        Language tag (e.g. ``"ru"``, ``"ukr"``, ``"kaz"``).  Required when
-        *model* is *None* so the default can be looked up.  Optional when
-        *model* is given and the model supports only one language, but
-        **required** when the model covers multiple languages (``"silero"``
-        covers both ``"ukr"`` and ``"bel"``).
-    cache_dir:
-        Override the HF download cache directory.
-
-    Returns
-    -------
-    Callable ``(str) -> str``
-        A stressor instance ready to be called with a text string.
-
-    Raises
-    ------
-    ValueError
-        If the combination of *model* and *lang* is unsupported.
+    *model* is a key of :data:`MODEL_REGISTRY`; ``None`` takes the default
+    model of *lang*.  *lang* is required when *model* is ``None`` or serves
+    more than one language.  Raises :class:`UnknownModelError`,
+    :class:`UnsupportedLanguageError` (both also :class:`ValueError`), or
+    :class:`ValueError` when neither argument fixes the language.
     """
+    if lang is not None:
+        lang = resolve_lang(lang)
+
     if model is None:
         if lang is None:
             raise ValueError("At least one of 'model' or 'lang' must be provided.")
@@ -45,18 +37,10 @@ def make_stressor(
 
     entry = MODEL_REGISTRY.get(model)
     if entry is None:
-        raise ValueError(
-            f"Unknown model {model!r}.  "
-            f"Available models: {sorted(MODEL_REGISTRY.keys())}."
-        )
+        raise UnknownModelError(model, MODEL_REGISTRY)
 
-    # One validation for every family: a given lang must be one the model
-    # serves, and multi-language families cannot infer the language.
     if lang is not None and lang not in entry.langs:
-        raise ValueError(
-            f"Model {model!r} does not support language {lang!r}.  "
-            f"Supported: {sorted(entry.langs)}."
-        )
+        raise UnsupportedLanguageError(lang, entry.langs, model=model)
     if lang is None and len(entry.langs) > 1:
         raise ValueError(
             f"Model {model!r} supports multiple languages "
@@ -64,9 +48,16 @@ def make_stressor(
         )
 
     if entry.family == "ruaccent":
-        return RuAccentStressor(cache_dir=cache_dir)
+        return RuAccentStressor(cache_dir=cache_dir, omograph=entry.variant, fill=entry.fill,
+                                precision=entry.precision, model_id=model)
     if entry.family == "silero":
-        return _SileroStressor(lang=lang, cache_dir=cache_dir)
+        return SileroStressor(lang=lang, cache_dir=cache_dir, model_id=model)
     if entry.family == "simple":
-        return SimpleStressor(lang=lang, cache_dir=cache_dir)
+        return SimpleStressor(lang=lang, cache_dir=cache_dir, model_id=model)
+    if entry.family == "stressrnn":
+        return StressRnnStressor(cache_dir=cache_dir, model_id=model)
+    if entry.family == "kubataba":
+        return KubatabaStressor(cache_dir=cache_dir, model_id=model)
+    if entry.family == "uk_accentor":
+        return UkAccentorStressor(cache_dir=cache_dir, model_id=model)
     raise ValueError(f"Internal error: unknown family {entry.family!r}.")

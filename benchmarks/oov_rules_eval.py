@@ -12,9 +12,8 @@ Usage::
     python benchmarks/oov_rules_eval.py --compare  # shipped vs candidate rules
 """
 import argparse
-from collections import Counter
 
-from stressonnx import SIMPLE_LANGS
+from stressonnx.registry import SIMPLE_LANGS
 from stressonnx.backends.simple import SimpleStressor
 
 

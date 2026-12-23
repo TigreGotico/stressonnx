@@ -1,122 +1,90 @@
-"""Main-accentor family (ukr / bel / ru) — silero neural pipeline.
+"""Silero family (uk, be, ru): the silero_stress accentor on onnxruntime.
 
-Neural ONNX pipeline exported from silero_stress.  Embedding-bag + MLP
-heads. Pipeline:
-1. Tokenise sentence → (raw tokens, clean tokens, prediction mask).
-2. Compute fastText-style n-gram embeddings for each clean token by
-   mean-pooling the rows selected from the embedding matrix.
-3. Run the ONNX MLP heads → stress_logits [N, K] (+ yo_logits for ``ru``).
-4. Decode: exceptions dict → skip sets → argmax position → insert '+'.
+A fastText-style n-gram embedding bag feeds ONNX MLP heads (stress position, and
+е→ё for ru).  Lookup order for a word: ru homosolver (``_silero_homosolver``),
+по- adverb table, dictionary layer (be), homograph rules (be, ``_homograph_rules``),
+exceptions table, then the model.  Details: docs/models.md.
 """
-import threading
-import unicodedata
-import gzip
 import json
 import re
 
 import numpy as np
-import onnxruntime as ort
 
-from stressonnx._common import _RE_RU_COND, _RU_VOWELS, _softmax, lower_preserving_length, tokenize
+from stressonnx._common import (
+    _PO_ADVERBS, _RE_RU_COND, _RU_VOWELS, _softmax, gz_lines, lower_preserving_length, tokenize,
+)
+from stressonnx.backends._homograph_rules import HomographRules
+from stressonnx.backends._silero_homosolver import HomoSolver
+from stressonnx.backends._base import MarkingModel, onnx_session
 from stressonnx.download import _download_files
-from stressonnx.errors import ModelDownloadError, ModelLoadError, UnsupportedLanguageError
-from stressonnx.notation import STRESS_TOKEN, render_marks
-from stressonnx.registry import MAIN_LANGS, _MAIN_FILES, hf_dir
+from stressonnx.langs import resolve_in
+from stressonnx.notation import plus_offsets
+from stressonnx.registry import (
+    SILERO_LANGS,
+    _DICTIONARY_FILE,
+    _HOMOGRAPH_FILE,
+    _HOMOSOLVER_FILES,
+    _SILERO_FILES,
+    hf_dir,
+)
+
+#: Characters that end a clause: the homograph rules read no word across them
+_CLAUSE_END = frozenset('.,;:!?»«()"—–')
 
 
-def _load_ngram_dict(path: str) -> dict:
-    d = {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.rstrip("\n")
-            if not line:
-                continue
-            gram, idx = line.rsplit("\t", 1)
-            d[gram] = int(idx)
-    return d
-
-
-def _load_exceptions(path: str) -> dict:
-    d = {}
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            line = line.rstrip("\n")
-            if not line:
-                continue
-            w, s, y = line.split("\t")
-            d[w] = (int(s), int(y))
-    return d
-
-
-def _load_set(path: str) -> set:
-    with gzip.open(path, "rt", encoding="utf-8") as fh:
-        return {x for x in fh.read().split("\n") if x}
-
-
-class _SileroStressor:
-    """Internal: lazy-load neural (silero) accentor for ``ukr``, ``bel``, or ``ru``.
-
-    Use :class:`Stressor` (the public wrapper) instead of this class directly.
+class SileroStressor(MarkingModel):
+    """Internal: lazy-load neural (silero) accentor for ``uk``, ``be``, or ``ru``.
 
     Parameters
     ----------
     lang:
-        Language tag: ``"ukr"``, ``"bel"``, or ``"ru"``.
+        Language tag: ``"uk"``, ``"be"``, or ``"ru"``.
     cache_dir:
         Override the model storage directory (default: the standard
         Hugging Face cache).
     """
 
-    def __init__(self, lang: str, cache_dir: str | None = None) -> None:
-        if lang not in MAIN_LANGS:
-            raise UnsupportedLanguageError(lang, MAIN_LANGS)
-        self.lang = lang
-        self._cache_dir = cache_dir
-        self._loaded = False
-        self._load_lock = threading.Lock()
-
-    # ------------------------------------------------------------------
-    def _ensure_loaded(self) -> None:
-        """Thread-safe lazy load (double-checked locking).
-
-        Download failures surface as :class:`ModelDownloadError`; anything
-        that fails while parsing or building sessions from files already on
-        disk is wrapped in :class:`ModelLoadError` so the fallback chain can
-        engage on a corrupt cache too.  ``self._loaded`` flips only after
-        every attribute is fully initialized.
-        """
-        if self._loaded:
-            return
-        with self._load_lock:
-            if self._loaded:
-                return
-            try:
-                self._load()
-            except (ModelDownloadError, ModelLoadError):
-                raise
-            except Exception as exc:
-                raise ModelLoadError('silero', exc) from exc
-            self._loaded = True
+    def __init__(self, lang: str, cache_dir: str | None = None, model_id: str = "silero") -> None:
+        super().__init__(cache_dir)
+        self._model_id = model_id
+        self.lang = resolve_in(lang, SILERO_LANGS)
 
     def _load(self) -> None:
-        data = _download_files(hf_dir(self.lang, "silero"), _MAIN_FILES, self._cache_dir, model_id="silero")
+        subdir = hf_dir(self.lang, "silero")
+        data = _download_files(subdir, _SILERO_FILES, self._cache_dir, model_id=self._model_id)
 
         with open(data["meta.json"]) as fh:
             meta = json.load(fh)
 
         self._W: np.ndarray = np.load(data["embedding.npy"]).astype(np.float32)
-        self._ngram_dict: dict = _load_ngram_dict(data["ngram_dict.txt.gz"])
+        self._ngram_dict: dict = {
+            gram: int(idx) for gram, idx in (l.rsplit("\t", 1) for l in gz_lines(data["ngram_dict.txt.gz"]))
+        }
         self._unk: int = self._ngram_dict["UNK"]
-        self._exceptions: dict = _load_exceptions(data["exceptions.txt.gz"])
-        self._skip_stress: set = _load_set(data["skip_stress_words.txt.gz"])
-        self._skip_yo: set = _load_set(data["skip_yo_words.txt.gz"])
-        self._sess = ort.InferenceSession(
-            data["accentor.onnx"],
-            providers=["CPUExecutionProvider"],
-        )
+        self._exceptions: dict = {
+            w: (int(stress), int(yo))
+            for w, stress, yo in (l.split("\t") for l in gz_lines(data["exceptions.txt.gz"]))
+        }
+        # a dictionary layer (bel: GrammarDB) keyed by vowel ordinal, so a
+        # quote or apostrophe in the token does not shift the mark
+        self._dictionary: dict = {}
+        if "dictionary_source" in meta:
+            layer = _download_files(subdir, [_DICTIONARY_FILE], self._cache_dir, model_id=self._model_id)
+            self._dictionary = {
+                w: int(ordinal) for w, ordinal in (l.split("\t") for l in gz_lines(layer[_DICTIONARY_FILE]))
+            }
+        self._homographs: HomographRules | None = None
+        if "homograph_source" in meta:
+            layer = _download_files(subdir, [_HOMOGRAPH_FILE], self._cache_dir, model_id=self._model_id)
+            self._homographs = HomographRules.load(layer[_HOMOGRAPH_FILE])
+        self._sess = onnx_session(data["accentor.onnx"])
 
-        # Per-language settings from meta.json (set by export script)
         self._has_yo: bool = meta.get("has_yo", self.lang == "ru")
+
+        self._homosolver: HomoSolver | None = None
+        if "homosolver" in meta:
+            homo_files = _download_files(subdir, _HOMOSOLVER_FILES, self._cache_dir, model_id=self._model_id)
+            self._homosolver = HomoSolver(homo_files, meta["homosolver"])
         alpha = meta.get("alpha")
         if alpha:
             escaped = re.escape("".join(sorted(set(alpha))))
@@ -126,19 +94,13 @@ class _SileroStressor:
         self._vowels: str = meta.get("vowels", _RU_VOWELS)
 
 
-    # ------------------------------------------------------------------
-    # Tokenisation
-    # ------------------------------------------------------------------
 
     def _tokenize(self, sentence: str):
-        """Tokenise via the shared tokenizer; ru masks hyphen clitics."""
+        """Tokenise via the shared tokenizer; ru, uk and be mask unstressed hyphen parts."""
         if self.lang == "ru":
-            return tokenize(sentence, _RE_RU_COND, mask_clitics=True)
-        return tokenize(sentence, self._re_cond)
+            return tokenize(sentence, _RE_RU_COND, lang="ru")
+        return tokenize(sentence, self._re_cond, lang=self.lang)
 
-    # ------------------------------------------------------------------
-    # Embedding pool
-    # ------------------------------------------------------------------
 
     @staticmethod
     def _word_ngrams(text: str) -> list:
@@ -147,8 +109,6 @@ class _SileroStressor:
         for i in range(1, len(text) + 3):
             for j in range(len(t) - i + 1):
                 grams.append(t[j: j + i])
-        if len(text) < 1:
-            grams.append(text)
         return grams
 
     def _pool(self, words: list) -> np.ndarray:
@@ -164,9 +124,6 @@ class _SileroStressor:
             out[k] = self._W[ids].mean(axis=0)
         return out
 
-    # ------------------------------------------------------------------
-    # ONNX inference
-    # ------------------------------------------------------------------
 
     def _predict(self, clean_tokens: list):
         n = len(clean_tokens)
@@ -194,9 +151,6 @@ class _SileroStressor:
                 yo_prob[i] = y_prob[row, y_arg[row]]
         return stress_pred, stress_prob, yo_pred, yo_prob
 
-    # ------------------------------------------------------------------
-    # Decoding helpers
-    # ------------------------------------------------------------------
 
     def _get_positions(self, word: str, stressed_vowel_ids, yo_vowel_ids):
         vowel_ids = [i for i, c in enumerate(word) if c in self._vowels]
@@ -204,90 +158,232 @@ class _SileroStressor:
         stress_positions = [
             vowel_ids[ix]
             for ix in stressed_vowel_ids
-            if (ix < len(vowel_ids)) and vowel_ids
+            if ix < len(vowel_ids)
         ]
         yo_positions = [
             ye_ids[ix - 1]
             for ix in yo_vowel_ids
-            if (ix > 0) and (ix - 1 < len(ye_ids)) and ye_ids
+            if ix > 0 and ix - 1 < len(ye_ids)
         ]
         num_vowels = len(vowel_ids)
         first_vowel_pos = vowel_ids[0] if vowel_ids else -1
         return stress_positions, yo_positions, num_vowels, first_vowel_pos
 
+    def _dictionary_ordinal(self, clean_word: str, raw_word: str, sentence_start: bool):
+        """Stressed-vowel ordinal of the dictionary layer for *raw_word*, or None.
+
+        The layer keys a form the database writes capitalized (a name) by its
+        capitalized spelling.  A lowercase token takes the lowercase key.  A
+        capitalized token inside a sentence takes the capitalized key, never
+        the lowercase one: the capital marks a name the database may not
+        hold.  At the start of a sentence, where a common word is
+        capitalized too, it takes the lowercase key, never the capitalized
+        one: a name there stays with the model.  An all-caps token takes
+        either key.
+        """
+        if not self._dictionary:
+            return None
+        letters = [c for c in raw_word if c.isalpha()]
+        if not letters or not letters[0].isupper():
+            return self._dictionary.get(clean_word)
+        capitalized = clean_word[:1].upper() + clean_word[1:]
+        if all(c.isupper() for c in letters):
+            ordinal = self._dictionary.get(clean_word)
+            return self._dictionary.get(capitalized) if ordinal is None else ordinal
+        return self._dictionary.get(clean_word if sentence_start else capitalized)
+
+    def _homograph_ordinals(self, raw_tokens: list, clean_tokens: list) -> dict:
+        """token index → stressed-vowel ordinal the homograph rules pick.
+
+        The rules read the words before a homograph, so they see the clean
+        word tokens in order, with an empty word where a separator ends a
+        clause and nothing for the other separators.  The caller applies an ordinal only where the token's case allows it
+        (:meth:`_homograph_applies`).
+        """
+        if self._homographs is None:
+            return {}
+        # a separator that ends a clause leaves an empty word, so a rule
+        # never reads across it; the prior still answers
+        words, indices = [], []
+        for i, (raw, clean_word) in enumerate(zip(raw_tokens, clean_tokens)):
+            if clean_word:
+                words.append(clean_word)
+                indices.append(i)
+            elif any(c in _CLAUSE_END for c in raw):
+                words.append("")
+                indices.append(i)
+        out = {}
+        for k, i in enumerate(indices):
+            if words[k] and words[k] in self._homographs:
+                ordinal, _ = self._homographs.resolve(words, k)
+                if ordinal is not None:
+                    out[i] = ordinal
+        return out
+
+    @staticmethod
+    def _homograph_applies(raw_word: str, sentence_start: bool) -> bool:
+        """Whether the homograph layer may stress *raw_word*.
+
+        The layer keys common words in lowercase.  A capitalized token
+        inside a sentence marks a name the layer does not know (Я́на against
+        the pronoun яна́), so it stays with the model, as in the dictionary
+        layer.  A lowercase token, a capitalized token at the start of a
+        sentence and an all-caps token take the layer.
+        """
+        letters = [c for c in raw_word if c.isalpha()]
+        if not letters or not letters[0].isupper():
+            return True
+        return sentence_start or all(c.isupper() for c in letters)
+
+    def _key_offsets(self, raw_lower: str) -> list:
+        """Offsets in *raw_lower* of the characters its lookup key keeps."""
+        return [i for i, c in enumerate(raw_lower) if not self._re_cond.fullmatch(c)]
+
     def _exception_offsets(self, clean_word: str, raw_word: str, with_yo: bool):
-        """(mark, yo) offsets within *raw_word* for an exceptions-dict entry."""
+        """(mark, yo) offsets within *raw_word* for an exceptions-dict entry.
+
+        An entry indexes its key, and *raw_word* may hold characters the key
+        drops: quotes, apostrophes, soft hyphens, combining marks.
+        """
         exc_stress, exc_yo = self._exceptions[clean_word]
-        yo = []
-        if (
-            with_yo
-            and exc_yo != -1
-            and 0 <= exc_yo < len(raw_word)
-            and raw_word[exc_yo].lower() == "е"
-        ):
-            yo.append(exc_yo)
         lower = lower_preserving_length(raw_word)
+        kept = self._key_offsets(lower)
+        yo = []
+        if with_yo and 0 <= exc_yo < len(kept) and lower[kept[exc_yo]] == "е":
+            yo.append(kept[exc_yo])
         effective = dict(enumerate(lower))
         for o in yo:
             effective[o] = "ё"
-        if 0 <= exc_stress < len(raw_word) and effective[exc_stress] in self._vowels:
-            return [exc_stress], yo
+        if 0 <= exc_stress < len(kept) and effective[kept[exc_stress]] in self._vowels:
+            return [kept[exc_stress]], yo
         return [], yo
 
-    def __call__(self, sentence: str) -> str:
-        marks, yo = self.mark_offsets(sentence)
-        return render_marks(sentence, marks, yo)
+    def _homograph_offsets(self, text: str):
+        """(stress, ё) offsets the homosolver fixes in *text* (``ru`` only)."""
+        marks, yo = set(), set()
+        if self._homosolver is None:
+            return marks, yo
+        for start, variant in self._homosolver.resolve(text):
+            plain = variant.replace("+", "")
+            marks.add(start + plus_offsets(variant)[0])
+            yo.update(start + i for i, c in enumerate(plain) if c == "ё")
+        return marks, yo
 
-    def mark_offsets(self, text: str):
-        """Offsets (into *text*) of stressed vowels and е→ё substitutions.
+    def _resolved_yo(self, raw_word, clean_word, word_marks, yo_pred, yo_prob):
+        """ё offsets (in *raw_word*) the accentor adds to a resolved homograph.
+
+        Port of the upstream accentor on a word that already carries ``+``
+        marks and no ё: an exceptions entry restores ё when its ё index sits
+        just before a mark, otherwise the yo head restores ё on a marked
+        vowel.  Positions are computed on the ``+``-marked spelling, as
+        upstream does.
+        """
+        raw_lower = lower_preserving_length(raw_word)
+        if clean_word in self._exceptions:
+            exc_yo = self._exceptions[clean_word][1]
+            kept = self._key_offsets(raw_lower)
+            plus_at = [m + k for k, m in enumerate(word_marks)]
+            if 0 <= exc_yo < len(kept):
+                yo_at = kept[exc_yo]
+                if yo_at + 1 in plus_at and raw_lower[yo_at] == "е":
+                    return [yo_at]
+            return []
+        if yo_prob <= 0.5:
+            return []
+        plus_word, cut = "", 0
+        for m in word_marks:
+            plus_word += raw_lower[cut:m] + "+"
+            cut = m
+        plus_word += raw_lower[cut:]
+        stressed_vowel_ids = [
+            sum(c in self._vowels for c in part) for part in plus_word.split("+")
+        ]
+        stress_positions, yo_positions, _, _ = self._get_positions(
+            plus_word, stressed_vowel_ids, [yo_pred]
+        )
+        return [
+            p - plus_word[:p].count("+")
+            for p in yo_positions
+            if p in stress_positions and plus_word[p] == "е"
+        ]
+
+    def _composed_mark_offsets(self, text: str):
+        """Offsets (into *text*) of stressed vowels, each mapped to its source, and of е→ё substitutions.
 
         With yo enabled (``ru``) this is a port of silero_stress's
-        ``Accentor.__call__`` (default flags): ё in the input is stressed
-        directly (ё is inherently stressed in Russian orthography), the
+        ``SileroStress.__call__`` (default flags): the homosolver stresses
+        dictionary homographs from context, ё in the input is stressed
+        directly (ё is inherently stressed in Russian orthography), and the
         model's е→ё prediction is applied only where it agrees with the
-        predicted stress position, and skip/yo dictionaries are keyed on the
-        е-spelling.  For ``uk``/``be`` every ё branch is inert and the same
-        loop reduces to the plain decode.
+        stress position.  For ``uk``/``be`` every ё and homograph branch is
+        inert and the same loop reduces to the plain decode.
         """
         self._ensure_loaded()
         with_yo = self._has_yo
+        homo_marks, homo_yo = self._homograph_offsets(text)
         raw_tokens, clean_tokens, prediction_mask = self._tokenize(text)
         stress_preds, stress_probs, yo_preds, yo_probs = self._predict(clean_tokens)
+        homograph_ordinals = self._homograph_ordinals(raw_tokens, clean_tokens)
 
-        marks, yo_out = [], []
+        marks, yo_out = {}, []
         pos = 0
+        sentence_start = True
         for wi, (raw_word, clean_word, need) in enumerate(
             zip(raw_tokens, clean_tokens, prediction_mask)
         ):
             start = pos
             pos += len(raw_word)
+            word_marks = sorted(o - start for o in homo_marks if start <= o < pos)
+            word_yo = sorted(o - start for o in homo_yo if start <= o < pos)
             if not need:
+                marks.update(dict.fromkeys((start + o for o in word_marks), "model"))
+                yo_out.extend(start + o for o in word_yo)
+                if any(c in ".!?\u2026" for c in raw_word):
+                    sentence_start = True
                 continue
+            at_sentence_start, sentence_start = sentence_start, False
 
             raw_lower = lower_preserving_length(raw_word)
-            if STRESS_TOKEN in unicodedata.normalize("NFD", raw_word):
-                continue
 
-            base_word = clean_word.replace("ё", "е") if with_yo else clean_word
+            if word_marks:
+                # a resolved homograph keeps the homosolver's stress
+                marks.update(dict.fromkeys((start + o for o in word_marks), "model"))
+                if word_yo or "ё" in raw_lower:
+                    yo_out.extend(start + o for o in word_yo)
+                    continue
+                yo_out.extend(
+                    start + o
+                    for o in self._resolved_yo(raw_word, clean_word, word_marks,
+                                               int(yo_preds[wi]), yo_probs[wi])
+                )
+                continue
 
             if with_yo and "ё" in raw_lower:
                 # ё is inherently stressed — mark each ё the input already has
-                if base_word not in self._skip_stress:
-                    marks.extend(
-                        start + i for i, c in enumerate(raw_lower) if c == "ё"
-                    )
+                marks.update(dict.fromkeys(
+                    (start + i for i, c in enumerate(raw_lower) if c == "ё"), "rule"))
+                continue
+
+            ordinal, source = None, "vocabulary"
+            if wi > 0 and raw_tokens[wi - 1].lower() == "по-":
+                ordinal = _PO_ADVERBS.get(self.lang, {}).get(clean_word)
+            if ordinal is None:
+                ordinal = self._dictionary_ordinal(clean_word, raw_word, at_sentence_start)
+            if ordinal is None and self._homograph_applies(raw_word, at_sentence_start):
+                ordinal, source = homograph_ordinals.get(wi), "rule"
+            if ordinal is not None:
+                positions, _, _, _ = self._get_positions(raw_lower, [ordinal], [])
+                marks.update(dict.fromkeys((start + p for p in positions), source))
                 continue
 
             if clean_word in self._exceptions:
                 m, y = self._exception_offsets(clean_word, raw_word, with_yo)
-                marks.extend(start + o for o in m)
+                marks.update(dict.fromkeys((start + o for o in m), "vocabulary"))
                 yo_out.extend(start + o for o in y)
                 continue
 
             stressed_vowel_ids = [int(stress_preds[wi])]
-            set_stress = (
-                stress_probs[wi] > 0.5 and base_word not in self._skip_stress
-            )
+            set_stress = stress_probs[wi] > 0.5
             yo_vowel_ids = [int(yo_preds[wi])] if with_yo else []
 
             stress_positions, yo_positions, num_vowels, first_vowel_pos = (
@@ -299,17 +395,18 @@ class _SileroStressor:
 
             # е→ё restoration: only where the yo prediction lands on the
             # predicted stress position (ё must carry the stress)
-            if with_yo and yo_probs[wi] > 0.5 and base_word not in self._skip_yo:
+            if with_yo and yo_probs[wi] > 0.5:
                 yo_out.extend(
                     start + p
                     for p in yo_positions
                     if p in stress_positions and raw_lower[p] == "е"
                 )
 
+            source = "model"
             if num_vowels == 1:
                 stress_positions = [first_vowel_pos]
-                set_stress = True
+                set_stress, source = True, "rule"
 
             if set_stress:
-                marks.extend(start + p for p in stress_positions)
+                marks.update(dict.fromkeys((start + p for p in stress_positions), source))
         return marks, yo_out

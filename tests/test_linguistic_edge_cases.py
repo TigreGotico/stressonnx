@@ -7,15 +7,9 @@ placement is concerned, against standard dictionaries (Зализняк А. А.,
 """
 import pytest
 
-from stressonnx import (
-    DEFAULT_MODEL,
-    RUACCENT_LANGS,
-    MAIN_LANGS,
-    SIMPLE_LANGS,
-    STRESS_TOKEN,
-    stress,
-    to_plus_notation,
-)
+from stressonnx import DEFAULT_MODEL, stress, to_plus_notation
+from stressonnx.registry import RUACCENT_LANGS, SILERO_LANGS, SIMPLE_LANGS
+from stressonnx.notation import STRESS_TOKEN
 from stressonnx.notation import _insert_stress
 
 
@@ -28,12 +22,12 @@ def test_guillemets_do_not_block_lookup():
     assert stress("«город» — красивый", "ru") == "«го́род» — краси́вый"
 
 
-def test_ellipsis_and_em_dash_kaz():
-    assert stress("Алматы… Астана—Шымкент", "kk") == "Алматы́… Астана́—Шымке́нт"
+def test_ellipsis_and_em_dash_tat():
+    assert stress("Казан… Чаллы—Түбән", "tt") == "Каза́н… Чаллы́—Түбә́н"
 
 
-def test_guillemets_kaz():
-    assert stress("«Сәлем» Қазақстан!", "kk") == "«Сәле́м» Қазақста́н!"
+def test_guillemets_tat():
+    assert stress("«Сәлам» Татарстан!", "tt") == "«Сәла́м» Татарста́н!"
 
 
 def test_digits_are_boundaries():
@@ -46,7 +40,8 @@ def test_digits_are_boundaries():
 # ---------------------------------------------------------------------------
 
 def test_ruaccent_clitics_unstressed():
-    assert stress("что-либо взял-таки, скажи-ка", "ru") == "что-либо взял-таки, скажи́-ка"
+    assert stress("что-либо взял-таки, скажи-ка", "ru") == "что́-либо взя́л-таки, скажи́-ка"
+    assert stress("что-либо взял-таки, скажи-ка", "ru", model="ruaccent") == "что-либо взял-таки, скажи́-ка"
 
 
 def test_ruaccent_standalone_libo_is_stressed():
@@ -73,12 +68,6 @@ def test_silero_ru_existing_yo_is_stressed():
     assert stress("ёжик в тумане", "ru", model="silero") == "ё́жик в тума́не"
 
 
-def test_silero_ru_ambiguous_yo_homograph_skipped():
-    # все/всё needs the (unexported) homograph model — must NOT guess
-    result = stress("все еще идет дождь", "ru", model="silero")
-    assert result.startswith("все́")  # not всё́
-
-
 # ---------------------------------------------------------------------------
 # Idempotency / re-derivation contracts per backend
 # ---------------------------------------------------------------------------
@@ -93,9 +82,8 @@ def test_silero_skips_already_stressed():
     assert stress(once, "uk") == once
 
 
-def test_ruaccent_rederives_stress():
-    # RuAccent strips marks and re-derives — wrong input marks get corrected
-    assert stress("Москва́ большая", "ru") == stress("Мо́сква большая", "ru")
+def test_ruaccent_keeps_a_wrong_input_mark():
+    assert stress("Мо́сква большая", "ru").split()[0] == "Мо́сква"
 
 
 def test_no_double_marks_any_backend():
@@ -119,10 +107,8 @@ def test_empty_and_punct_only(lang, model):
     assert stress("   ", lang, model=model) == "   "
 
 
-def test_ruaccent_normalizes_aggressively():
-    # documented contract: RUAccent normalizes input (drops unknown symbols,
-    # collapses whitespace) before stressing — it is not layout-preserving
-    assert stress("Привет… мир!", "ru") == "Приве́т мир!"
+def test_ruaccent_keeps_symbols_it_does_not_read():
+    assert stress("Привет… мир!", "ru") == "Приве́т… мир!"
 
 
 # ---------------------------------------------------------------------------
@@ -143,7 +129,7 @@ def test_capitalized_word_mark_position():
 
 def test_ru_homographs_in_context():
     assert stress("я купил муку в магазине", "ru") == "я купи́л муку́ в магази́не"
-    assert stress("эта мука невыносима", "ru") == "эта му́ка невыноси́ма"
+    assert stress("эта мука невыносима", "ru") == "э́та му́ка невыноси́ма"
     assert stress("белок яйца полезен", "ru") == "бело́к яйца́ поле́зен"
     assert stress("белка прыгает по деревьям", "ru") == "бе́лка пры́гает по дере́вьям"
 
@@ -191,15 +177,15 @@ def test_notation_round_trip():
 # ---------------------------------------------------------------------------
 
 def test_full_default_model_mapping():
-    """The complete DEFAULT_MODEL table, frozen: priority ruaccent > silero > simple."""
-    expected = {"ru": "ruaccent", "uk": "silero", "be": "silero"}
+    """The complete DEFAULT_MODEL table, frozen: priority ruaccent-silero > silero > simple."""
+    expected = {"ru": "ruaccent-silero", "uk": "silero", "be": "silero"}
     expected.update({lang: "simple" for lang in SIMPLE_LANGS if lang not in expected})
     assert DEFAULT_MODEL == expected
 
 
 def test_lang_sets_are_consistent():
     assert RUACCENT_LANGS == {"ru"}
-    assert MAIN_LANGS == {"ru", "uk", "be"}
+    assert SILERO_LANGS == {"ru", "uk", "be"}
     assert {"be", "ru", "uk"} <= SIMPLE_LANGS
     assert {"bg", "mk", "sl", "lv"} <= SIMPLE_LANGS
     assert len(SIMPLE_LANGS) == 26

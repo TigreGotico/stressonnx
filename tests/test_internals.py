@@ -2,7 +2,7 @@
 network access or loaded ONNX models.
 
 Covers: _plus_to_diacritic, _ruaccent_norm, _delete_spaces_before_punc,
-_fix_capital, _ruaccent_split_by_words, _ruaccent_split_by_sentences,
+_fix_capital, _ruaccent_split_by_words,
 RuAccentStressor._has_punct, RuAccentStressor._count_vowels.
 """
 import pytest
@@ -55,7 +55,7 @@ def test_plus_to_diacritic_roundtrip():
 # ---------------------------------------------------------------------------
 
 def test_ruaccent_norm_strips_soft_sign():
-    from stressonnx.backends.ruaccent import _ruaccent_norm, _RE_RUACCENT_NORM
+    from stressonnx.backends.ruaccent import _ruaccent_norm
     # norm strips chars matched by _RE_RUACCENT_NORM (e.g. combining chars)
     clean = _ruaccent_norm("приве́т")   # combining acute stripped
     assert "́" not in clean
@@ -153,33 +153,6 @@ def test_split_by_words_dash_normalised():
 
 
 # ---------------------------------------------------------------------------
-# _ruaccent_split_by_sentences
-# ---------------------------------------------------------------------------
-
-def test_split_by_sentences_no_razdel():
-    """Without razdel installed, returns single-element list."""
-    import sys, types
-    # Temporarily hide razdel if present
-    razdel_backup = sys.modules.pop("razdel", None)
-    try:
-        from stressonnx.backends.ruaccent import _ruaccent_split_by_sentences
-        result = _ruaccent_split_by_sentences("Привет мир. Пока мир.")
-        assert isinstance(result, list)
-        assert len(result) >= 1
-    finally:
-        if razdel_backup is not None:
-            sys.modules["razdel"] = razdel_backup
-
-
-def test_split_by_sentences_single():
-    from stressonnx.backends.ruaccent import _ruaccent_split_by_sentences
-    result = _ruaccent_split_by_sentences("Привет мир")
-    assert isinstance(result, list)
-    assert len(result) >= 1
-    assert "Привет мир" in " ".join(result)
-
-
-# ---------------------------------------------------------------------------
 # RuAccentStressor._has_punct / _count_vowels  (static methods)
 # ---------------------------------------------------------------------------
 
@@ -218,13 +191,13 @@ def test_count_vowels_yo():
 # ---------------------------------------------------------------------------
 
 def test_make_stressor_silero_wrong_lang():
-    from stressonnx import make_stressor
+    from stressonnx.stressor import make_stressor
     with pytest.raises(ValueError, match="does not support language"):
         make_stressor(model="silero", lang="kk")
 
 
 def test_make_stressor_ruaccent_wrong_lang():
-    from stressonnx import make_stressor
+    from stressonnx.stressor import make_stressor
     with pytest.raises(ValueError, match="does not support language"):
         make_stressor(model="ruaccent", lang="uk")
 
