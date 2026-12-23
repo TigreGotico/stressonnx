@@ -1,0 +1,204 @@
+{
+ "languages": {
+  "az-Cyrl": {
+   "lang": "az-Cyrl",
+   "script": "Cyrl"
+  },
+  "az-Latn": {
+   "lang": "az-Latn",
+   "script": "Latn"
+  },
+  "ba": {
+   "lang": "ba",
+   "script": "Cyrl"
+  },
+  "ba-Cyrl": {
+   "lang": "ba",
+   "script": "Cyrl"
+  },
+  "be": {
+   "lang": "be",
+   "script": "Cyrl"
+  },
+  "be-Cyrl": {
+   "lang": "be",
+   "script": "Cyrl"
+  },
+  "bg": {
+   "lang": "bg",
+   "script": "Cyrl"
+  },
+  "bg-Cyrl": {
+   "lang": "bg",
+   "script": "Cyrl"
+  },
+  "cv": {
+   "lang": "cv",
+   "script": "Cyrl"
+  },
+  "cv-Cyrl": {
+   "lang": "cv",
+   "script": "Cyrl"
+  },
+  "hy": {
+   "lang": "hy",
+   "script": "Armn"
+  },
+  "hy-Armn": {
+   "lang": "hy",
+   "script": "Armn"
+  },
+  "ka": {
+   "lang": "ka",
+   "script": "Geor"
+  },
+  "ka-Geor": {
+   "lang": "ka",
+   "script": "Geor"
+  },
+  "kbd": {
+   "lang": "kbd",
+   "script": "Cyrl"
+  },
+  "kbd-Cyrl": {
+   "lang": "kbd",
+   "script": "Cyrl"
+  },
+  "kjh": {
+   "lang": "kjh",
+   "script": "Cyrl"
+  },
+  "kjh-Cyrl": {
+   "lang": "kjh",
+   "script": "Cyrl"
+  },
+  "kk": {
+   "lang": "kk",
+   "script": "Cyrl"
+  },
+  "kk-Cyrl": {
+   "lang": "kk",
+   "script": "Cyrl"
+  },
+  "ky": {
+   "lang": "ky",
+   "script": "Cyrl"
+  },
+  "ky-Cyrl": {
+   "lang": "ky",
+   "script": "Cyrl"
+  },
+  "lv": {
+   "lang": "lv",
+   "script": "Latn"
+  },
+  "lv-Latn": {
+   "lang": "lv",
+   "script": "Latn"
+  },
+  "mdf": {
+   "lang": "mdf",
+   "script": "Cyrl"
+  },
+  "mdf-Cyrl": {
+   "lang": "mdf",
+   "script": "Cyrl"
+  },
+  "mk": {
+   "lang": "mk",
+   "script": "Cyrl",
+   "syllabic": "р"
+  },
+  "mk-Cyrl": {
+   "lang": "mk",
+   "script": "Cyrl",
+   "syllabic": "р"
+  },
+  "myv": {
+   "lang": "myv",
+   "script": "Cyrl"
+  },
+  "myv-Cyrl": {
+   "lang": "myv",
+   "script": "Cyrl"
+  },
+  "ru": {
+   "lang": "ru",
+   "script": "Cyrl"
+  },
+  "ru-Cyrl": {
+   "lang": "ru",
+   "script": "Cyrl"
+  },
+  "sah": {
+   "lang": "sah",
+   "script": "Cyrl"
+  },
+  "sah-Cyrl": {
+   "lang": "sah",
+   "script": "Cyrl"
+  },
+  "sl": {
+   "lang": "sl",
+   "script": "Latn"
+  },
+  "sl-Latn": {
+   "lang": "sl",
+   "script": "Latn"
+  },
+  "tg": {
+   "lang": "tg",
+   "script": "Cyrl"
+  },
+  "tg-Cyrl": {
+   "lang": "tg",
+   "script": "Cyrl"
+  },
+  "tt": {
+   "lang": "tt",
+   "script": "Cyrl"
+  },
+  "tt-Cyrl": {
+   "lang": "tt",
+   "script": "Cyrl"
+  },
+  "udm": {
+   "lang": "udm",
+   "script": "Cyrl"
+  },
+  "udm-Cyrl": {
+   "lang": "udm",
+   "script": "Cyrl"
+  },
+  "uk": {
+   "lang": "uk",
+   "script": "Cyrl"
+  },
+  "uk-Cyrl": {
+   "lang": "uk",
+   "script": "Cyrl"
+  },
+  "uz-Cyrl": {
+   "lang": "uz-Cyrl",
+   "script": "Cyrl"
+  },
+  "uz-Latn": {
+   "lang": "uz-Latn",
+   "script": "Latn"
+  },
+  "xal": {
+   "lang": "xal",
+   "script": "Cyrl"
+  },
+  "xal-Cyrl": {
+   "lang": "xal",
+   "script": "Cyrl"
+  }
+ },
+ "vowels": {
+  "Cyrl": "аеиоуъыэюяёєіїўүұӑӗәӣӥӧөӯӱӳ",
+  "Latn": "aeiouyàáâãäåæèéêëìíîïòóôõöøùúûüāēīıōœūə",
+  "Armn": "աեէըիուօ",
+  "Geor": "აეიოუ"
+ }
+}

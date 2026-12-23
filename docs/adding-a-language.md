@@ -63,14 +63,14 @@ A `simple` language is one vocabulary file in the model repository and one langu
 
    The registry adds the language to `ALL_LANGS`, `SIMPLE_LANGS` and `DEFAULT_MODEL` from this file. No Python change is necessary.
 
-4. Set `HF_REPO_REVISION` in `stressonnx/registry.py` to the commit of the upload. Without this change, the runtime keeps the earlier revision. Then write `stressonnx/model_sizes.json` again with `python export/model_sizes.py`.
+4. Set `HF_REPO_REVISION` in `stressonnx/registry.py` to the commit of the upload. Without this change, the runtime keeps the earlier revision. Then write `stressonnx/model_sizes.json` again with `python export/model_sizes.py`, and `stressonnx/language_table.json` with `python export/build_language_table.py`.
 
 5. Add tests: a word in the vocabulary, an OOV word that the rule marks, and an OOV word with one vowel.
 
 6. Run the tests:
 
    ```bash
-   python -m pytest -q tests/test_stress_simple.py tests/test_v2_api.py
+   python -m pytest -q tests/test_stress_simple.py tests/test_v2_api.py tests/test_language_table.py
    ```
 
 ## Path B: a `silero` bundle

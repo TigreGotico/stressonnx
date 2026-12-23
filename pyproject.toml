@@ -53,4 +53,4 @@ where = ["."]
 include = ["stressonnx*"]
 
 [tool.setuptools.package-data]
-"stressonnx" = ["py.typed", "languages/*.json", "model_sizes.json"]
+"stressonnx" = ["py.typed", "languages/*.json", "model_sizes.json", "language_table.json"]
