@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.0.3a94](https://github.com/TigreGotico/stressonnx/tree/0.0.3a94) (2026-12-23)
+
+[Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a93...0.0.3a94)
+
+**Merged pull requests:**
+
+- ci: run the release of each merge [\#239](https://github.com/TigreGotico/stressonnx/pull/239) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.0.3a93](https://github.com/TigreGotico/stressonnx/tree/0.0.3a93) (2026-12-23)
 
 [Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a92...0.0.3a93)
@@ -369,10 +377,6 @@
 ## [0.0.3a47](https://github.com/TigreGotico/stressonnx/tree/0.0.3a47) (2026-11-26)
 
 [Full Changelog](https://github.com/TigreGotico/stressonnx/compare/0.0.3a46...0.0.3a47)
-
-**Merged pull requests:**
-
-- feat\(benchmarks\): hy GOLD set from the JIPA Armenian Illustration [\#108](https://github.com/TigreGotico/stressonnx/pull/108) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.0.3a46](https://github.com/TigreGotico/stressonnx/tree/0.0.3a46) (2026-11-25)
 
