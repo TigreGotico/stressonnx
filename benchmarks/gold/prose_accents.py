@@ -33,7 +33,7 @@ def _to_acute(text: str) -> str:
 
 
 def sample_files() -> list:
-    listing = json.loads(cached(TREE, "prose_accents/tree.json").read_text(encoding="utf-8"))
+    listing = json.loads(cached(TREE, f"prose_accents/{REVISION}/tree.json").read_text(encoding="utf-8"))
     names = sorted(e["path"].rsplit("/", 1)[1] for e in listing if e["type"] == "file")
     return names[::FILE_STEP]
 
@@ -43,7 +43,7 @@ def load():
     drops = Counter()
     n_in = 0
     for name in sample_files():
-        text = cached(FILE.format(name=name), f"prose_accents/{name}").read_text(encoding="utf-8-sig")
+        text = cached(FILE.format(name=name), f"prose_accents/{REVISION}/{name}").read_text(encoding="utf-8-sig")
         kept = 0
         for paragraph in text.splitlines():
             for sentence in _SENTENCE_END.split(paragraph.strip()):

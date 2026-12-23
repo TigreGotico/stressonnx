@@ -20,7 +20,7 @@ URL = ("https://huggingface.co/datasets/inkoziev/HomographResolutionEval/"
 
 
 def load():
-    path = cached(URL, "homograph_eval/HomographResolutionEval.json")
+    path = cached(URL, f"homograph_eval/{REVISION}/HomographResolutionEval.json")
     records = json.loads(path.read_text(encoding="utf-8"))
     rows = []
     drops = Counter()

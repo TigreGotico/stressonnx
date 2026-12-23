@@ -8,15 +8,16 @@ Usage (from a checkout, with the ``test`` extra installed)::
         [--threads 2] [--no-report | --report-only] [--skipped MODEL=REASON ...]
 
 Each (lang, set) run writes ``<raw-dir>/<lang>__<set>.rows.json.gz`` (every
-model output and target verdict) and ``<lang>__<set>.summary.json``.  The
-report is rebuilt from every summary in the raw directory, so languages can
-run in separate processes.  A run with ``--targets`` on a raw directory that
-already holds the set keeps the stored rows of the other models and recomputes
-the CIs and McNemar tests over all of them, so a slow model can run in its
-own process.  ``--skipped MODEL=REASON`` records a model that did not run on
-the set; the report states it instead of leaving a gap.  ``--external``
-scores a command that speaks the JSON-lines protocol in
-``benchmarks/external.py``, for a model in another environment.
+model output and target verdict) and ``<lang>__<set>.summary.json`` (scores and
+the dataset revision they were measured on).  The report is rebuilt from every
+summary in the raw directory, so languages can run in separate processes.  A
+run with ``--targets`` on a raw directory that already holds the set keeps the
+stored rows of the other models and recomputes the CIs and McNemar tests over
+all of them, so a slow model can run in its own process.  ``--skipped
+MODEL=REASON`` records a model that did not run on the set; the report states
+it instead of leaving a gap.  ``--external`` scores a command that speaks the
+JSON-lines protocol in ``benchmarks/external.py``, for a model in another
+environment.
 
 Evaluation sets live in ``benchmarks/gold/``, each with its provenance and
 label tier.  Data is downloaded at run time to ``~/.cache/stressonnx-bench/``
@@ -154,15 +155,20 @@ def external_fn(command: str, lang: str):
     return proc, time.perf_counter() - t0, proc.close
 
 
-def stored_models(raw_dir: Path, stem: str, keep) -> tuple:
-    """Rows and summaries of the models in *keep* from an earlier run on the set."""
+def stored_models(raw_dir: Path, stem: str, keep, revision: str) -> tuple:
+    """Rows and summaries of the models in *keep* from an earlier run on the set.
+
+    Exits when that run scored another dataset revision: the merged summary
+    states one revision for all its models.
+    """
     rows_path = raw_dir / f"{stem}.rows.json.gz"
     summary_path = raw_dir / f"{stem}.summary.json"
     if not (rows_path.exists() and summary_path.exists()):
         return {}, {}
     with gzip.open(rows_path, "rt", encoding="utf-8") as fh:
         rows = json.load(fh)
-    summaries = json.loads(summary_path.read_text(encoding="utf-8"))["models"]
+    stored = json.loads(summary_path.read_text(encoding="utf-8"))
+    summaries = stored["models"]
     scored = {}
     kept = {}
     for name in summaries:
@@ -171,6 +177,9 @@ def stored_models(raw_dir: Path, stem: str, keep) -> tuple:
         calls = len(rows[name])
         scored[name] = Scored(rows[name], summaries[name]["ms_per_row"] * calls / 1000, calls)
         kept[name] = {k: v for k, v in summaries[name].items() if k != "ci95"}
+    if kept and stored.get("revision") != revision:
+        raise SystemExit(f"stored {', '.join(kept)} rows for {stem} are from dataset revision "
+                         f"{stored.get('revision', 'not recorded')}, this run uses {revision}: run them again")
     return scored, kept
 
 
@@ -183,7 +192,8 @@ def run_set(evs, models: dict, homographs, dictionary, raw_dir: Path, threads: i
         print(f"  skipped: fewer than {wiktionary.MIN_SENTENCES} usable sentences")
         return None
     stem = f"{evs.lang}__{evs.name}"
-    scored, summaries = stored_models(raw_dir, stem, merge_into)
+    revision = evs.revision()
+    scored, summaries = stored_models(raw_dir, stem, merge_into, revision)
     for name in scored:
         if len(scored[name].rows) != len(rows):
             raise SystemExit(f"stored {name} rows for {stem} do not match the set: "
@@ -207,7 +217,7 @@ def run_set(evs, models: dict, homographs, dictionary, raw_dir: Path, threads: i
              **dictionary_agreement(rows, dict_loader())}
     result = {
         "lang": evs.lang, "set": evs.name, "tier": evs.tier, "license": evs.license,
-        "source": evs.source, "scored": evs.scored, "homographs_only": evs.homographs_only,
+        "source": evs.source, "revision": revision, "scored": evs.scored, "homographs_only": evs.homographs_only,
         "n_in": n_in, "rows": len(rows), "targets": sum(len(r.targets) for r in rows),
         "load_drops": dict(load_drops), "dictionary_check": check,
         "models": summaries, "mcnemar": mcnemar, "threads": threads,
@@ -282,6 +292,7 @@ def render(results: list, date: str) -> list:
                 f"### {lang} / {r['set']} — {r['tier']}",
                 "",
                 f"Source: {r['source']} ({r['license']}).  Scored: {r['scored']}.",
+                f"Dataset revision: {r.get('revision', 'not recorded')}.",
                 f"Rows in: {r['n_in']}; rows scored: {r['rows']}; targets: {r['targets']}.",
             ]
             if notes.get((lang, r["set"])):

@@ -24,7 +24,7 @@ This page is for a coding agent that changes this repo.
 - `stressonnx/errors.py`: `StressonnxError`, `UnsupportedLanguageError`, `UnknownModelError`, `ModelDownloadError`, `ModelLoadError`.
 - `stressonnx/download.py`: the one download path, pinned to `HF_REPO_REVISION`.
 - `stressonnx/model_sizes.json`: the download size of each `prefer=` candidate, from `export/model_sizes.py`.
-- `benchmarks/run.py`: writes `benchmarks/RESULTS.md` and `benchmarks/results.json`.
+- `benchmarks/run.py`: writes one summary file for each evaluation set, and `benchmarks/RESULTS.md`. `benchmarks/results_json.py` writes `benchmarks/results.json` from the summaries. Each summary has a `revision`: the commit of the dataset, or the sha256 of the data file when the source has no commit. A new `EvalSet` in `benchmarks/gold/__init__.py` must supply it.
 - `export/`: scripts that convert upstream models. They need the `export` extra and are not used at runtime.
 - `docs/img/plot_*.py`: the figures. Each script reads a committed result file.
 

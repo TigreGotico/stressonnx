@@ -40,7 +40,7 @@ def gold_target(window: str, pos: int):
 
 
 def load(code: str):
-    path = cached(URL.format(code=code), f"russtress/data_{code}.csv")
+    path = cached(URL.format(code=code), f"russtress/{REVISION}/data_{code}.csv")
     rows = []
     drops = Counter()
     with open(path, encoding="utf-8", newline="") as fh:
